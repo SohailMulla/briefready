@@ -73,6 +73,7 @@ export default function ReplyCheck({ review }: { review: Review }) {
       {open && (
         <>
           <textarea
+            aria-label="Paste the client's reply exactly as it arrived."
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
             placeholder="Paste the client's reply exactly as it arrived."

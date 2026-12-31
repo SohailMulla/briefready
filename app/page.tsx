@@ -145,13 +145,13 @@ export default function Home() {
 
   return (
     <main className="wrap">
-      <div className="masthead">
+      <header className="masthead">
         <div>
           <div className="brand">BriefReady</div>
           <div className="tagline">A brief that refuses to guess.</div>
         </div>
         <div className="small muted">Built for BuildWithBold India 2026 · Round 2</div>
-      </div>
+      </header>
 
       {!review && (
         <div className="card">
@@ -161,6 +161,7 @@ export default function Home() {
             question attached. If it cannot be quoted, the tool does not claim it.
           </p>
           <textarea
+            aria-label="Paste the client's message exactly as it arrived, WhatsApp formatting and all."
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Paste the client's message exactly as it arrived, WhatsApp formatting and all."

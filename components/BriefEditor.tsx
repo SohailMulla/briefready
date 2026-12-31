@@ -23,11 +23,17 @@ export default function BriefEditor({ gaps, fields, onChange }: Props) {
           return (
             <div key={g.field} className="field">
               <div className="small muted">
-                {g.label}
-                {builder && <div style={{ color: "var(--builder)" }}>you added this</div>}
+                <label htmlFor={`field-${g.field}`}>{g.label}</label>
+                {builder && (
+                  <span id={`field-${g.field}-note`} style={{ color: "var(--builder)" }}>
+                    {" "}you added this
+                  </span>
+                )}
               </div>
               <div>
                 <input
+                  id={`field-${g.field}`}
+                  aria-describedby={builder ? `field-${g.field}-note` : undefined}
                   value={value}
                   placeholder={g.state === "answered" ? "Answered in the request" : g.state === "unclear" ? "Unclear in the request, needs an answer" : "To be confirmed"}
                   onChange={(e) => onChange(g.field, e.target.value)}
