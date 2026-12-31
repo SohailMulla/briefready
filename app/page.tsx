@@ -44,7 +44,7 @@ export default function Home() {
     const attempt = (n: number) => {
       if (cancelled) return;
       if (apply(window.location.hash)) return;
-      if (n < 10) setTimeout(() => attempt(n + 1), 120);
+      if (n < 80) setTimeout(() => attempt(n + 1), 125);
     };
     attempt(0);
 
