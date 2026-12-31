@@ -1,4 +1,80 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type { Item, Review } from "@/lib/types";
+import { SAMPLE, briefMarkdown, questionsMessage, plainSummary } from "@/lib/copy";
+import SourceText from "@/components/SourceText";
+import ReviewPanel from "@/components/ReviewPanel";
+import GapChecklist from "@/components/GapChecklist";
+import BriefEditor from "@/components/BriefEditor";
+import QuestionList from "@/components/QuestionList";
+import AssumptionLedger from "@/components/AssumptionLedger";
+
 export default function Home() {
+  const [text, setText] = useState("");
+  const [review, setReview] = useState<Review | null>(null);
+  const [fields, setFields] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const message = useMemo(() => (review ? questionsMessage(review) : ""), [review]);
+  const markdown = useMemo(() => (review ? briefMarkdown(review, fields) : ""), [review, fields]);
+
+  async function run() {
+    if (!text.trim()) {
+      setError("Paste a project request first.");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(typeof data?.error === "string" ? data.error : "That request could not be read.");
+        setReview(null);
+      } else {
+        setReview(data as Review);
+        setFields({});
+        setActive(null);
+      }
+    } catch {
+      setError("The review service did not answer. Try again in a moment.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function select(item: Item) {
+    if (!item.span) return;
+    setActive(item.id);
+    const el = document.getElementById(`src-${item.span.start}`);
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  async function copy(which: "brief" | "message") {
+    try {
+      await navigator.clipboard.writeText(which === "brief" ? markdown : message);
+      setCopied(which);
+      setTimeout(() => setCopied(null), 1800);
+    } catch {
+      setCopied(null);
+    }
+  }
+
+  function reset() {
+    setReview(null);
+    setText("");
+    setFields({});
+    setError(null);
+  }
+
   return (
     <main className="wrap">
       <div className="masthead">
@@ -6,14 +82,105 @@ export default function Home() {
           <div className="brand">BriefReady</div>
           <div className="tagline">A brief that refuses to guess.</div>
         </div>
+        <div className="small muted">Built for BuildWithBold India 2026 · Round 2</div>
       </div>
-      <div className="card">
-        <h1>The review screen is being built.</h1>
-        <p className="muted">
-          Paste a project request, get back what is confirmed, what is unclear, what is missing,
-          and the questions to send the client. This page is a placeholder while the workflow lands.
-        </p>
-      </div>
+
+      {!review && (
+        <div className="card">
+          <h1>Paste the request. Get the brief.</h1>
+          <p className="muted">
+            Every line comes back as either a quote from the client, a word that needs a decision, or a gap with a
+            question attached. If it cannot be quoted, the tool does not claim it.
+          </p>
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Paste the client's message exactly as it arrived, WhatsApp formatting and all."
+            maxLength={8000}
+          />
+          <div className="row spread" style={{ marginTop: 12 }}>
+            <div className="row">
+              <button className="primary" onClick={run} disabled={loading}>
+                {loading ? "Reading the request…" : "Review the request"}
+              </button>
+              <button onClick={() => setText(SAMPLE)}>Use the sample request</button>
+            </div>
+            <div className="small muted">{text.length}/8000</div>
+          </div>
+          {error && (
+            <div className="banner err" style={{ marginTop: 14 }}>
+              {error}
+            </div>
+          )}
+          <p className="small muted" style={{ marginTop: 14, marginBottom: 0 }}>
+            Nothing is stored on a server. No account, no database, no analytics on what you paste.
+          </p>
+        </div>
+      )}
+
+      {review && (
+        <>
+          <div className="row spread" style={{ marginBottom: 16 }}>
+            <div className="row">
+              <span className={`pill ${review.meta.mode === "hybrid" ? "confirmed" : "unclear"}`}>
+                {review.meta.mode === "hybrid" ? "full review" : "local review"}
+              </span>
+              <span className="small muted">
+                {plainSummary(review)} · {review.meta.durationMs}ms
+                {review.meta.model ? ` · ${review.meta.model}` : " · rules only, no model call"}
+              </span>
+            </div>
+            <div className="row">
+              <button className="small" onClick={() => copy("brief")}>
+                {copied === "brief" ? "Copied" : "Copy brief"}
+              </button>
+              <button className="small" onClick={() => copy("message")}>
+                {copied === "message" ? "Copied" : "Copy message"}
+              </button>
+              <button className="small" onClick={reset}>
+                New request
+              </button>
+            </div>
+          </div>
+
+          {review.meta.mode === "local" && (
+            <div className="banner">
+              Local review: the model is not configured, so this is the rules engine alone. The three states, the
+              quotes and the questions are all computed without it; the model only adds paraphrase coverage.
+              {review.meta.modelError ? ` (${review.meta.modelError})` : ""}
+            </div>
+          )}
+
+          <div className="grid">
+            <div>
+              <section style={{ marginBottom: 22 }}>
+                <h2>The request, as it arrived</h2>
+                <div className="card">
+                  <SourceText text={review.requestText} items={review.items} activeId={active} />
+                </div>
+              </section>
+              <ReviewPanel items={review.items} vague={review.vagueTerms} onSelect={select} />
+              <GapChecklist gaps={review.gaps} />
+            </div>
+
+            <div>
+              <BriefEditor gaps={review.gaps} fields={fields} onChange={(f, v) => setFields((prev) => ({ ...prev, [f]: v }))} />
+              <QuestionList questions={review.questions} message={message} />
+              <AssumptionLedger review={review} fields={fields} />
+            </div>
+          </div>
+
+          <details style={{ marginTop: 26 }}>
+            <summary className="small muted">Preview the brief as markdown</summary>
+            <pre className="out">{markdown}</pre>
+          </details>
+        </>
+      )}
+
+      <footer>
+        BriefReady does not send anything to a client. It drafts, you edit, you send. Built inside the BuildWithBold
+        Round 2 window; see the repository for the architecture and the disclosures.
+      </footer>
     </main>
   );
 }

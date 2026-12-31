@@ -1,0 +1,64 @@
+"use client";
+
+import type { Item, VagueTerm } from "@/lib/types";
+
+interface Props {
+  items: Item[];
+  vague: VagueTerm[];
+  onSelect: (item: Item) => void;
+}
+
+const ORDER: Item["state"][] = ["confirmed", "unclear"];
+
+export default function ReviewPanel({ items, vague, onSelect }: Props) {
+  return (
+    <div>
+      {ORDER.map((state) => {
+        const list = items.filter((i) => i.state === state);
+        return (
+          <section key={state} style={{ marginBottom: 18 }}>
+            <h2>{state === "confirmed" ? "Confirmed" : "Unclear"}</h2>
+            {list.length === 0 ? (
+              <p className="muted small">
+                {state === "confirmed" ? "Nothing is stated plainly yet." : "No vague wording found."}
+              </p>
+            ) : (
+              list.map((i) => (
+                <div
+                  key={i.id}
+                  className={`item ${i.state}`}
+                  onClick={() => onSelect(i)}
+                  style={{ cursor: i.span ? "pointer" : "default" }}
+                >
+                  <div>
+                    <span className={`pill ${i.state}`}>{i.state}</span>
+                    <span className="label">{i.label}</span>
+                  </div>
+                  {i.quote && <div className="quote">&ldquo;{i.quote}&rdquo;</div>}
+                  {i.decision && <div className="small muted">Hides: {i.decision}</div>}
+                </div>
+              ))
+            )}
+          </section>
+        );
+      })}
+
+      <section>
+        <h2>Vague wording</h2>
+        {vague.length === 0 ? (
+          <p className="muted small">No vague terms from the lexicon.</p>
+        ) : (
+          vague.map((v) => (
+            <div key={`${v.span.start}-${v.term}`} className="item unclear">
+              <div>
+                <span className="pill unclear">word</span>
+                <span className="label">&ldquo;{v.term}&rdquo;</span>
+              </div>
+              <div className="small muted">Hides: {v.decision}</div>
+            </div>
+          ))
+        )}
+      </section>
+    </div>
+  );
+}
