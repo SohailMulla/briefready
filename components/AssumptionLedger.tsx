@@ -12,7 +12,7 @@ export default function AssumptionLedger({ review, fields }: Props) {
   const open = review.gaps.filter((g) => g.state === "open" && !(fields[g.field] ?? "").trim());
 
   return (
-    <section>
+    <section className="no-print">
       <h2>Assumption ledger</h2>
       <div className="card">
         <p className="small">

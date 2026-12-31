@@ -107,3 +107,10 @@ footer { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 16px;
   h1 { font-size: 25px; }
   .masthead { margin-bottom: 20px; }
 }
+
+@media print {
+  .no-print { display: none !important; }
+  .item { margin-bottom: 4pt; }
+  h1 { font-size: 18pt; }
+  .source { font-size: 10pt; }
+}

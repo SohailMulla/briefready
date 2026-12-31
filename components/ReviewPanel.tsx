@@ -43,7 +43,7 @@ export default function ReviewPanel({ items, vague, onSelect }: Props) {
         );
       })}
 
-      <section>
+      <section className="no-print">
         <h2>Vague wording</h2>
         {vague.length === 0 ? (
           <p className="muted small">No vague terms from the lexicon.</p>

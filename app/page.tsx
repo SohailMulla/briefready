@@ -30,9 +30,18 @@ export default function Home() {
         setText(payload.review.requestText ?? "");
         setFields(payload.fields ?? {});
       }
-    } catch {
-      /* a broken link falls back to the empty tool rather than an error */
+    } catch (err) {
+      console.error("share link could not be read", err);
+      setError("That share link could not be read. Paste the request again, or ask for a new link.");
     }
+  }, []);
+
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash.startsWith("#b=")) window.location.reload();
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   const message = useMemo(() => (review ? questionsMessage(review) : ""), [review]);
@@ -217,7 +226,7 @@ export default function Home() {
             </div>
           </div>
 
-          <details style={{ marginTop: 26 }}>
+          <details className="no-print" style={{ marginTop: 26 }}>
             <summary className="small muted">Preview the brief as markdown</summary>
             <pre className="out">{markdown}</pre>
           </details>
