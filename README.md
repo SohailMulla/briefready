@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BriefReady
 
-## Getting Started
+A brief builder that refuses to guess. Paste a project request and get back what is **confirmed**, what is **unclear**, what is **missing**, and the questions to send the client. Every line either quotes the client or asks about it.
 
-First, run the development server:
+- Live: https://briefready-eta-ecru.vercel.app
+- Evaluation numbers: https://briefready-eta-ecru.vercel.app/eval
+- Built for BuildWithBold India 2026, Round 2 (31 Dec 2026 10:00 to 2 Jan 2027 10:00 IST). Round 2 is the final round.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## The problem
+
+A client writes "build a modern website quickly". No page count, no feature list, no content owner, no date, no definition of done. The builder fills the gaps privately and the quote, the build and the expectation drift apart until one of them becomes a disagreement.
+
+## The rule the product is built around
+
+**If it cannot be quoted from the request, it is not claimed.**
+
+That is enforced in code, not asked for in a prompt:
+
+1. Every item must carry a quote.
+2. The server checks the quote is a contiguous run of characters in the request, after normalising punctuation and whitespace only.
+3. A quote that fails is demoted or dropped into a visible "blocked by the quote check" panel.
+4. Where the rules engine and the model disagree on a number or a date, the quoted text wins.
+
+## How it works
+
+```
+paste
+  → rules engine (always runs)        counts, dates, money, features with negation, vague terms
+  → model call (when configured)      paraphrase coverage, one call, fixed schema
+  → quote validator                   exact substring or the item does not survive
+  → merge                             rules win on numbers and dates, duplicates dropped
+  → gaps                              the nine decisions a website request usually leaves open
+  → questions                         ordered by how much work each answer unblocks
+  → conflicts                         deadline versus scope, content after launch, contradictions
+  → review                            one editable, copyable brief
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With no API key the product still works: local mode runs the rules engine alone and says so in a banner. A demo that dies when a quota runs out is not a demo.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run it
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev            # http://localhost:3000
+npm test               # 18 tests over the validator, rules, merge, questions and copy
+npm run eval           # 25 labelled cases, writes eval/results.json
+```
 
-## Learn More
+Environment: `ADAPTION_API_KEY` (optional), `ADAPTION_MODEL` (optional, defaults to `gemma-4-26b-a4b-it`). With neither set, the app runs in local mode.
 
-To learn more about Next.js, take a look at the following resources:
+## What is on screen
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- The request, untouched, with confirmed phrases in green and vague ones in amber. Clicking an item scrolls to its phrase.
+- Three states: confirmed (with the quote), unclear (with the decision the wording hides), missing (with a question).
+- The nine-decision gap checklist.
+- An editable brief. Anything you type into an open field is marked "you added this" and never prints as a client requirement.
+- Prioritised questions with a one-click copy as a plain message.
+- An assumption ledger: client said, you added, still open, plus the blocked-items panel.
+- Share link (the brief travels in the URL fragment, nothing stored) and a print view.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Privacy
 
-## Deploy on Vercel
+No accounts, no database, no analytics on pasted text. The only server code is one route that calls the model with a fixed schema, an 8,000-character cap and a per-IP rate limit. Redaction is on by default: emails and phone numbers are masked in the browser before anything leaves it.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Disclosures
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **AI tools.** An AI coding agent (Instinct) wrote code under the user's direction and reviewed diffs. The product also calls a hosted model at runtime (Adaption, an event partner) behind an interface that has a model-free local mode. See `PRE-WINDOW-PLANNING.md`.
+- **Prior work.** The scaffold is `create-next-app` boilerplate. No application code from any earlier project is used. Planning and design were done before the window, which the rules allow; all code was written inside it.
+- **Libraries.** Next.js, React, TypeScript, zod. Tests use Node's built-in runner. No UI framework: the stylesheet is hand-written.
+
+## Plan against what shipped
+
+| Round 1 plan | Status |
+|---|---|
+| Repository, Next.js scaffold, deploy pipeline | Shipped |
+| Rules engine v1: dates, counts, negations, vague terms | Shipped |
+| zod schema, one model call, quote validator, merge | Shipped |
+| Three-state review with click-to-source | Shipped |
+| Editable brief, builder-supplied labelling, checklist, questions, copy | Shipped |
+| Local mode and redaction | Shipped |
+| Assumption ledger with conflict detection (planned for Round 3) | Shipped, three conflict rules |
+| 25-case evaluation set with published accuracy (planned for Round 3) | Shipped at `/eval` |
+| Shareable brief and print view (planned for Round 3) | Shipped, URL fragment plus print stylesheet |
+| Real-request testing | Three real requests, see `TESTING.md` |
+
+Round 1 planned a separate Round 3 for the last three. The organiser made Round 2 the final round, so they moved into the 48 hours.
+
+## Documents
+
+- `ARCHITECTURE.md`: how the pieces fit and why
+- `DECISIONS.md`: every choice, with what was rejected
+- `TESTING.md`: real-request testing, including what went wrong
+- `FEATURES.md`: what works, what is partial, what is not built
+- `PRE-WINDOW-PLANNING.md`: the disclosure of what existed before the window

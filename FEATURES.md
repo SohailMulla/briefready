@@ -1,0 +1,39 @@
+# Features: what works, what is partial, what is not built
+
+This file exists so that the submission form's "features completed" list and its "what does NOT work yet" answer are generated from one honest source. A feature is `works` only if it is finished and working in the live product.
+
+## Works
+
+- Paste a request and get a review in under 2 seconds in full mode, under 300ms in local mode.
+- Confirmed items, each carrying a quote that is an exact substring of the request.
+- Unclear items, each naming the decision the wording hides.
+- Missing items, each with a question.
+- The original text highlighted in place, with click-to-source.
+- The nine-decision gap checklist.
+- An editable brief, with anything the builder types marked "you added this" and kept out of the client-facing text.
+- Deliverables checklist built only from confirmed items.
+- Prioritised questions, five by default, copyable as a plain message.
+- Copy the brief as markdown.
+- Assumption ledger: client said, you added, still open.
+- Conflict detection: deadline versus scope, content after launch, direct contradiction.
+- Blocked-items panel: every item the quote check rejected, with its reason.
+- Share link that carries the brief in the URL fragment.
+- Print view with a one-page stylesheet.
+- Redaction of emails and phone numbers, on by default.
+- Local mode with no key, with a visible banner and the reason.
+- Rate limiting and an 8,000-character cap.
+- Published evaluation at /eval, generated from 25 labelled cases.
+
+## Partial
+
+- Conflict detection: three rules ship and two of them are exercised by the sample. A fourth, budget versus scope, is deliberately not built.
+- Hinglish and Marathi input: understood only as far as the lexicon reaches. It degrades to questions rather than false claims, which is the right failure, but it is a real limitation.
+- The highlight splits into two marks where a quote and a vague term overlap. Cosmetic.
+- The model occasionally returns a low-value item with a valid quote. Shown as unclear, never confirmed.
+
+## Not built
+
+- A server-stored shareable link with accounts. Deliberate: no database, no client data at rest.
+- A client-facing intake link where the client answers the questions. That is the next product step and it needs storage.
+- PDF export from the app. The print stylesheet covers the same need without a PDF library.
+- Multi-language interface. The lexicon is bilingual; the interface is English.
