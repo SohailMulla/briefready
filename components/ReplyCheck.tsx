@@ -3,9 +3,11 @@
 import { useState } from "react";
 import type { Review } from "@/lib/types";
 import { compareReply, type ReplyComparison, type ReplyState } from "@/lib/compare";
+import { mask } from "@/lib/redact";
 
 const HEADING: Record<ReplyState, string> = {
   changed: "Answered, but differently from the first message",
+  asked: "The client asked you something",
   new: "New in the reply",
   answered: "Answered by the reply",
   still_unclear: "Still unclear",
@@ -14,13 +16,14 @@ const HEADING: Record<ReplyState, string> = {
 
 const TONE: Record<ReplyState, string> = {
   changed: "unclear",
+  asked: "builder",
   new: "confirmed",
   answered: "confirmed",
   still_unclear: "unclear",
   still_open: "missing",
 };
 
-export default function ReplyCheck({ review }: { review: Review }) {
+export default function ReplyCheck({ review, redact = true }: { review: Review; redact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [replyText, setReplyText] = useState("");
   const [result, setResult] = useState<ReplyComparison | null>(null);
@@ -38,14 +41,14 @@ export default function ReplyCheck({ review }: { review: Review }) {
       const res = await fetch("/api/review", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: replyText }),
+        body: JSON.stringify({ text: redact ? mask(replyText) : replyText }),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(typeof data?.error === "string" ? data.error : "That reply could not be read.");
         setResult(null);
       } else {
-        setResult(compareReply(review, data as Review));
+        setResult(compareReply(review, data as Review, redact ? mask(replyText) : replyText));
       }
     } catch {
       setError("The review service did not answer. Try again in a moment.");
@@ -54,7 +57,7 @@ export default function ReplyCheck({ review }: { review: Review }) {
     }
   }
 
-  const groups: ReplyState[] = ["changed", "new", "answered", "still_unclear", "still_open"];
+  const groups: ReplyState[] = ["changed", "asked", "new", "answered", "still_unclear", "still_open"];
 
   return (
     <section className="no-print" style={{ marginTop: 26 }}>
@@ -85,7 +88,7 @@ export default function ReplyCheck({ review }: { review: Review }) {
             </button>
             {result && (
               <span className="small muted">
-                {result.changed} changed · {result.answered} answered · {result.stillOpen} still open
+                {result.changed} changed · {result.asked} asked · {result.answered} answered · {result.stillOpen} still open
               </span>
             )}
           </div>

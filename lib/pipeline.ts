@@ -112,7 +112,11 @@ export function buildReview(
     if (list.length < 2) continue;
     const positive = list.filter((i) => !/^no /i.test(i.label));
     const negative = list.filter((i) => /^no /i.test(i.label));
-    const bothPolarities = positive.length > 0 && negative.length > 0;
+    const stemOf = (label: string) => new Set(label.toLowerCase().replace(/^no /, "").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 3));
+    const bothPolarities = positive.some((pos) => negative.some((neg) => {
+      const a = stemOf(pos.label);
+      return [...stemOf(neg.label)].some((w) => a.has(w));
+    }));
     const twoValues = ["pages", "budget", "deadline"].includes(field) && list.length > 1;
     if (!bothPolarities && !twoValues) continue;
     for (const item of list) {

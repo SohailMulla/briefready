@@ -41,61 +41,72 @@ export function statedFacts(review: Review): { site: string[]; commercial: strin
   const commercial: string[] = [];
   const used = new Set<string>();
 
+  const article = (text: string) => {
+    const words = text.split(/\s+/);
+    const plural = words.some((w) => w.endsWith("s") && !w.endsWith("ss"));
+    if (plural) return text;
+    return `${/^[aeiou]/.test(text) ? "an" : "a"} ${text}`;
+  };
+
   const pages = first("pages");
   if (pages) {
     const label = pages.label;
     const mismatch = label.match(/^(\d+) pages? stated, \d+ named: (.+)$/);
     const listed = label.match(/^(?:(\d+) pages?|Pages|Page named):\s*(.+)$/);
-    if (mismatch) {
-      site.push(`${mismatch[1]} pages (${mismatch[2].replace(/, ([^,]*)$/, " and $1")})`);
-    } else if (listed) {
+    if (mismatch) site.push(`${mismatch[1]} pages (${mismatch[2].replace(/, ([^,]*)$/, " and $1")})`);
+    else if (listed) {
       const names = listed[2].replace(/, ([^,]*)$/, " and $1");
       site.push(listed[1] ? `${listed[1]} pages (${names})` : `${names} pages`);
-    } else {
-      site.push(lower(label));
-    }
+    } else site.push(lower(label));
     for (const w of contentWords(label)) used.add(w);
   }
 
-  const featureLabels = confirmed.filter((i) => i.field === "features").map((i) => i.label);
-  const features = featureLabels.filter((label) => {
-    const words = [...contentWords(label)];
-    return !words.some((w) => used.has(w));
-  });
-  if (features.length > 0) {
-    site.push(
-      joinList(
-        features.map((label) => {
-          const text = lower(label);
-          if (/^no /.test(text)) return text;
-          const first = text.split(/\s+/)[0];
-          const plural = first.endsWith("s") && !first.endsWith("ss");
-          if (plural) return text;
-          return `${/^[aeiou]/.test(first) ? "an" : "a"} ${text}`;
-        }),
-      ),
-    );
-    for (const label of features) for (const w of contentWords(label)) used.add(w);
+  // Features and integrations share one list, so the same thing cannot be said twice.
+  const scope = confirmed.filter((i) => i.field === "features" || i.field === "integrations");
+  const seen = new Set<string>();
+  const scopeClauses: string[] = [];
+  for (const item of scope) {
+    const text = lower(item.label);
+    const key = text.replace(/[^a-z0-9 ]/g, "").trim();
+    if (seen.has(key)) continue;
+    if ([...contentWords(text)].some((w) => used.has(w))) continue;
+    seen.add(key);
+    scopeClauses.push(/^no /.test(text) ? text : article(text));
+    for (const w of contentWords(text)) used.add(w);
   }
+  if (scopeClauses.length > 0) site.push(joinList(scopeClauses));
 
-  const integrations = confirmed.filter((i) => i.field === "integrations").map((i) => lower(i.label));
-  if (integrations.length > 0) site.push(joinList(integrations));
-
-  const content = first("content");
-  if (content) {
-    const date = (content.quote ?? "").match(/\b(\d{1,2}\s*(?:st|nd|rd|th)?\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|\d{1,2}[\/. -]\d{1,2})\b/i);
-    const mentions = (content.quote ?? "").toLowerCase();
-    const what = /photo|image|picture/.test(mentions) && /text|copy|content/.test(mentions)
-      ? "the text and photos"
-      : /photo|image|picture/.test(mentions)
-        ? "the photos"
-        : /text|copy/.test(mentions)
-          ? "the text"
-          : "the content";
-    if (/already ready/i.test(content.label)) site.push(`${what} already in hand`);
-    else if (/writes/i.test(content.label)) site.push(`you writing ${what}`);
-    else if (date) site.push(`${what} from you by ${date[1]}`);
-    else site.push(`${what} from you`);
+  // What the client said about content: their own list when they named things.
+  const contentItems = confirmed.filter((i) => i.field === "content");
+  const generic = (label: string) => /client supplies content|client writes|content already ready/i.test(label);
+  const namedContent = contentItems.filter((i) => !generic(i.label));
+  if (namedContent.length > 0) {
+    const labels = namedContent.map((i) => lower(i.label)).filter((l) => {
+      const key = l.replace(/[^a-z0-9 ]/g, "").trim();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    if (labels.length > 0) site.push(joinList(labels.map((l) => (/^no /.test(l) ? l : article(l)))));
+  } else {
+    const content = contentItems[0];
+    if (content) {
+      const quote = content.quote ?? "";
+      const date = quote.match(/\b(\d{1,2}\s*(?:st|nd|rd|th)?\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|\d{1,2}[\/. -]\d{1,2})\b/i);
+      const mentions = quote.toLowerCase();
+      const what = /photo|image|picture/.test(mentions) && /text|copy|content/.test(mentions)
+        ? "the text and photos"
+        : /photo|image|picture/.test(mentions)
+          ? "the photos"
+          : /text|copy/.test(mentions)
+            ? "the text"
+            : "the content";
+      const ready = /already ready/i.test(content.label) || /\b(?:is|are)\s+ready\b|\bready\b/i.test(quote);
+      if (ready) site.push(`${what} already in hand`);
+      else if (/writes/i.test(content.label)) site.push(`you writing ${what}`);
+      else if (date) site.push(`${what} from you by ${date[1]}`);
+      else site.push(`${what} from you`);
+    }
   }
 
   const deadline = first("deadline");
@@ -108,8 +119,12 @@ export function statedFacts(review: Review): { site: string[]; commercial: strin
 
   const budget = first("budget");
   if (budget) {
-    const amount = lower(budget.label.replace(/^Budget\s*/i, "")).replace(/(\d)\s*(k|thousand|lakh|lac|l)\b/i, "$1 $2");
-    commercial.push(`a budget of ${amount}`);
+    const quote = (budget.quote ?? "").toLowerCase();
+    const hedged = /\b(around|about|approx|approximately|roughly|up to|not more than|max)\b/.test(quote);
+    const amount = lower(budget.label.replace(/^Budget\s*/i, ""))
+      .replace(/(\d)\s*(k|thousand|lakh|lac|l)\b/i, "$1 $2")
+      .replace(/\b(\d)\s*k\b/i, "$1k");
+    commercial.push(`a budget of ${hedged ? "around " : ""}${amount}`);
   }
 
   const revisions = first("revisions");
@@ -123,7 +138,7 @@ export function statedFacts(review: Review): { site: string[]; commercial: strin
 
   const hosting = first("hosting_domain");
   if (hosting) {
-    commercial.push(/already/i.test(hosting.quote ?? "") ? "the domain and hosting already in place" : "the domain and hosting");
+    commercial.push(/already|have|with us/i.test(hosting.quote ?? "") ? "the domain and hosting already in place" : "the domain and hosting");
   }
 
   return { site: dedupeClauses(site), commercial: dedupeClauses(commercial) };

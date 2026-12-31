@@ -10,6 +10,7 @@ import BriefEditor from "@/components/BriefEditor";
 import QuestionList from "@/components/QuestionList";
 import AssumptionLedger from "@/components/AssumptionLedger";
 import ReplyCheck from "@/components/ReplyCheck";
+import { mask } from "@/lib/redact";
 
 export default function Home() {
   const [text, setText] = useState("");
@@ -68,12 +69,7 @@ export default function Home() {
   const message = useMemo(() => (review ? questionsMessage(review) : ""), [review]);
   const markdown = useMemo(() => (review ? briefMarkdown(review, fields) : ""), [review, fields]);
 
-  function mask(input: string): string {
-    return input
-      .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]")
-      .replace(/\b(?:\+91[\s-]?)?\d{10}\b/g, "[phone]")
-      .replace(/\b\d{5}\s?\d{5}\b/g, "[phone]");
-  }
+
 
   async function run(input?: string) {
     const source = input ?? text;
@@ -250,7 +246,7 @@ export default function Home() {
             </div>
           </div>
 
-          <ReplyCheck review={review} />
+          <ReplyCheck review={review} redact={redact} />
 
           <details className="no-print" style={{ marginTop: 26 }}>
             <summary className="small muted">Preview the brief as markdown</summary>

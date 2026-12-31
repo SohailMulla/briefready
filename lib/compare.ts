@@ -1,6 +1,6 @@
 import type { FieldKey, Review } from "./types.ts";
 
-export type ReplyState = "changed" | "answered" | "new" | "still_unclear" | "still_open";
+export type ReplyState = "changed" | "answered" | "new" | "still_unclear" | "still_open" | "asked";
 
 export interface ReplyLine {
   field: FieldKey;
@@ -15,9 +15,10 @@ export interface ReplyComparison {
   changed: number;
   answered: number;
   stillOpen: number;
+  asked: number;
 }
 
-const ORDER: Record<ReplyState, number> = { changed: 0, new: 1, answered: 2, still_unclear: 3, still_open: 4 };
+const ORDER: Record<ReplyState, number> = { changed: 0, asked: 1, new: 2, answered: 3, still_unclear: 4, still_open: 5 };
 
 function normalise(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -28,7 +29,7 @@ function normalise(value: string): string {
  * Deterministic on purpose: no model call, so a changed number is a changed
  * number and not a paraphrase of one.
  */
-export function compareReply(original: Review, reply: Review): ReplyComparison {
+export function compareReply(original: Review, reply: Review, replyText = ""): ReplyComparison {
   const fields = new Set<FieldKey>();
   for (const i of original.items) fields.add(i.field);
   for (const g of original.gaps) fields.add(g.field);
@@ -40,16 +41,28 @@ export function compareReply(original: Review, reply: Review): ReplyComparison {
       original.gaps.find((g) => g.field === field)?.label ??
       reply.gaps.find((g) => g.field === field)?.label ??
       field;
-    const before = original.items.find((i) => i.field === field && i.state === "confirmed");
-    const nowConfirmed = reply.items.find((i) => i.field === field && i.state === "confirmed");
+    const beforeAll = original.items.filter((i) => i.field === field && i.state === "confirmed");
+    const nowAll = reply.items.filter((i) => i.field === field && i.state === "confirmed");
+    const before = beforeAll[0];
+    const nowConfirmed = nowAll[0];
     const nowUnclear = reply.items.find((i) => i.field === field && i.state === "unclear");
     const wasAsked = original.gaps.some((g) => g.field === field && g.state !== "answered");
 
     if (nowConfirmed) {
       if (!before) {
         lines.push({ field, label, state: wasAsked ? "answered" : "new", replyQuote: nowConfirmed.quote });
-      } else if (normalise(before.label) !== normalise(nowConfirmed.label)) {
-        lines.push({ field, label, state: "changed", originalQuote: before.quote, replyQuote: nowConfirmed.quote });
+      } else if (
+        normalise(beforeAll.map((i) => i.label).sort().join("|")) !==
+          normalise(nowAll.map((i) => i.label).sort().join("|")) ||
+        beforeAll.some((i) => /^no /i.test(i.label)) !== nowAll.some((i) => /^no /i.test(i.label))
+      ) {
+        lines.push({
+          field,
+          label,
+          state: "changed",
+          originalQuote: beforeAll.map((i) => i.quote).filter(Boolean).join(" / "),
+          replyQuote: nowAll.map((i) => i.quote).filter(Boolean).join(" / "),
+        });
       } else {
         lines.push({ field, label, state: "answered", replyQuote: nowConfirmed.quote });
       }
@@ -62,6 +75,12 @@ export function compareReply(original: Review, reply: Review): ReplyComparison {
     if (!before) lines.push({ field, label, state: "still_open" });
   }
 
+  for (const sentence of replyText.split(/(?<=[.!?])\s+/)) {
+    const text = sentence.trim();
+    if (!text.endsWith("?")) continue;
+    lines.push({ field: "other", label: "Question the client asked", state: "asked", replyQuote: text });
+  }
+
   lines.sort((a, b) => ORDER[a.state] - ORDER[b.state] || a.label.localeCompare(b.label));
 
   return {
@@ -69,5 +88,6 @@ export function compareReply(original: Review, reply: Review): ReplyComparison {
     changed: lines.filter((l) => l.state === "changed").length,
     answered: lines.filter((l) => l.state === "answered" || l.state === "new").length,
     stillOpen: lines.filter((l) => l.state === "still_open" || l.state === "still_unclear").length,
+    asked: lines.filter((l) => l.state === "asked").length,
   };
 }

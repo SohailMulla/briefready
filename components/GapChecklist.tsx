@@ -5,7 +5,7 @@ import type { Gap } from "@/lib/types";
 export default function GapChecklist({ gaps, fields = {} }: { gaps: Gap[]; fields?: Record<string, string> }) {
   return (
     <section className="no-print">
-      <h2>The nine decisions a website request usually leaves open</h2>
+      <h2>The ten decisions a website request usually leaves open</h2>
       <div className="card" style={{ padding: "6px 16px" }}>
         {gaps.map((g) => {
           const filled = (fields[g.field] ?? "").trim().length > 0 && g.state !== "answered";

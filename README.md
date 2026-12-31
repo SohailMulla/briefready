@@ -30,7 +30,7 @@ paste
   → model call (when configured)      paraphrase coverage, one call, fixed schema
   → quote validator                   exact substring or the item does not survive
   → merge                             rules win on numbers and dates, duplicates dropped
-  → gaps                              the nine decisions a website request usually leaves open
+  → gaps                              the ten decisions a website request usually leaves open
   → questions                         ordered by how much work each answer unblocks
   → conflicts                         deadline versus scope, content after launch, contradictions
   → review                            one editable, copyable brief, plus a reply check
@@ -53,7 +53,7 @@ Environment: `ADAPTION_API_KEY` (optional), `ADAPTION_MODEL` (optional, defaults
 
 - The request, untouched, with confirmed phrases in green and vague ones in amber. Clicking an item scrolls to its phrase.
 - Three states: confirmed (with the quote), unclear (with the decision the wording hides), missing (with a question).
-- The nine-decision gap checklist.
+- The ten-decision gap checklist.
 - An editable brief. Anything you type into an open field is marked "you added this" and never prints as a client requirement.
 - Prioritised questions, rendered as one send-ready message with the confirmed items echoed back.
 - An assumption ledger: client said, you added, still open, plus the blocked-items panel.

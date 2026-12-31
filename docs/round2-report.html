@@ -62,7 +62,7 @@
   <tr><th style="width:30%">Part</th><th>What it does</th></tr>
   <tr><td>Paste and review</td><td>One box. The request comes back untouched, with confirmed phrases in green and vague ones in amber. Clicking an item scrolls to its phrase.</td></tr>
   <tr><td>Three states</td><td>Confirmed with a quote, unclear with the hidden decision, missing with a question.</td></tr>
-  <tr><td>Gap checklist</td><td>The nine decisions a website request usually leaves open: pages, features, integrations, content owner, deadline, definition of done, revisions, payment, hosting and domain, budget.</td></tr>
+  <tr><td>Gap checklist</td><td>The ten decisions a website request usually leaves open: pages, features, integrations, content owner, deadline, definition of done, revisions, payment, hosting and domain, budget.</td></tr>
   <tr><td>Editable brief</td><td>Every field editable. A value the builder types is marked "you added this" and never prints as a client requirement. Deliverables checklist built only from confirmed items.</td></tr>
   <tr><td>Questions</td><td>Five by default, ordered by how much work each answer unblocks, and rendered as one send-ready message: it echoes the confirmed items back first so the client can correct you before you quote.</td></tr>
   <tr><td>Reply check</td><td>When the client answers, their reply is pasted against the same brief: which open decisions it settles, which it changes (both wordings shown), and which are still open. Same rules engine, no model call, and it never edits the brief itself.</td></tr>
@@ -129,7 +129,7 @@
   <tr><th style="width:26%">Change</th><th>Why</th></tr>
   <tr><td>The window became 48 hours, and Round 2 became the final round</td><td>The organiser's change, not mine. The three improvements planned for Round 3 moved into Round 2, and the final report that Round 3 promised is this document.</td></tr>
   <tr><td>Tailwind replaced with a hand-written stylesheet</td><td>The scaffold's Tailwind 4 integration for Next 16 failed at build twice in this environment. One screen does not need the toolchain, and a build that cannot break at 2am is worth more than a utility framework.</td></tr>
-  <tr><td>Vitest replaced with Node's test runner</td><td>The parts that must not regress are pure functions. Node 22 runs TypeScript directly, so 34 tests run in about 400ms with no framework and no config.</td></tr>
+  <tr><td>Vitest replaced with Node's test runner</td><td>The parts that must not regress are pure functions. Node 22 runs TypeScript directly, so 37 tests run in about 400ms with no framework and no config.</td></tr>
   <tr><td>Gemini Flash replaced with Adaption</td><td>Adaption is the event's AI technology partner, the credits are part of what every participant is given, and it removes free-tier quota risk during judging. The provider sits behind an interface, so Gemini remains a drop-in.</td></tr>
   <tr><td>The model is not the primary extractor</td><td>Measured, not assumed: it missed the vague terms in the organisers' own example. The lexicon owns them now.</td></tr>
 </table>
@@ -144,7 +144,7 @@
 </ul>
 
 <h2>09 Responsible design</h2>
-<p><b>Privacy.</b> No accounts, no database, no analytics on pasted text. The only server code is one route that calls the model with a fixed schema, an 8,000-character cap and a per-IP rate limit. Redaction masks emails and phone numbers in the browser before anything leaves it. Sharing puts the brief in the URL fragment, which browsers do not send to servers.</p>
+<p><b>Privacy.</b> No accounts, no database, no analytics on pasted text. The only server code is one route that calls the model with a fixed schema, an 8,000-character cap and a per-IP rate limit. Redaction masks emails and phone numbers in the browser before anything leaves it. Sharing puts the request and your edits in the URL fragment, which browsers do not send to servers; the review is recomputed when the link opens.</p>
 <p><b>Security.</b> The key lives on the server and never reaches the browser. Input is capped before any model call. Rate limiting is per IP. The model's output is schema-validated and quote-validated before it is used.</p>
 <p><b>Human oversight.</b> The tool never sends anything to a client. It drafts; the builder edits and sends. Builder-supplied values are labelled as such and cannot be promoted to client requirements without a new quote. The client never sees the builder's guesses presented as their own words.</p>
 <p><b>Honesty.</b> "To be confirmed" is a first-class output, not a failure state. The blocked-items panel shows what the tool refused to claim.</p>
