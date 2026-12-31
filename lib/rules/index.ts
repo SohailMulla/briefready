@@ -102,7 +102,7 @@ function extractDeadline(text: string, items: Item[]) {
 }
 
 function extractMoney(text: string, items: Item[]) {
-  const money = /(?:₹|rs\.?|inr)\s?([\d,]+(?:\.\d+)?)\s*(k|thousand|lakh|lac|l)?|\b([\d,]+(?:\.\d+)?)\s*(k|thousand|lakh|lac)\b/gi;
+  const money = /(?:₹|rs\.?|inr)\s?(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|thousand|lakh|lac|l)?\b|\b(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|thousand|lakh|lac)\b/gi;
   let m: RegExpExecArray | null;
   while ((m = money.exec(text))) {
     const amount = m[1] ?? m[3];
@@ -110,7 +110,7 @@ function extractMoney(text: string, items: Item[]) {
     push(items, text, "budget", "confirmed", `Budget ${amount}${unit}`, m.index, m.index + m[0].length);
   }
   // A bare figure only counts as money when the sentence says it is the budget.
-  const anchored = /\bbudget\b[^.\n\d]{0,24}(?:around\s+|about\s+|approx\.?\s*|approximately\s+|roughly\s+)?(?:₹|rs\.?|inr)?\s?(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakh|lac|l)?(?!\s*(?:page|pages|week|weeks|day|days|round|rounds|%|percent))/gi;
+  const anchored = /\bbudget\b[^.\n\d]{0,24}(?:around\s+|about\s+|approx\.?\s*|approximately\s+|roughly\s+)?(?:₹|rs\.?|inr)?\s?(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|thousand|lakh|lac|l)?\b(?!\s*(?:page|pages|week|weeks|day|days|round|rounds|%|percent))/gi;
   while ((m = anchored.exec(text))) {
     const amount = m[1];
     const unit = m[2] ?? "";
@@ -128,7 +128,7 @@ function extractFeatures(text: string, items: Item[]) {
       const negated = hasNegation(text, m.index);
       const field: FieldKey = entry.field;
       push(items, text, field, "confirmed",
-        negated ? `No ${entry.label.toLowerCase()}` : entry.label,
+        negated ? `No ${entry.label.charAt(0).toLowerCase()}${entry.label.slice(1)}` : entry.label,
         m.index, m.index + m[0].length,
         negated ? { decision: undefined } : undefined);
       break;

@@ -20,7 +20,7 @@ Next.js 16 (App Router) and TypeScript on Vercel, with zod contracts shared by c
 
 1. The window became 48 hours and Round 2 became the final round. The organiser's change: the three improvements planned for Round 3 (assumption ledger, published evaluation, shareable brief) moved into Round 2, and the final report Round 3 promised became this document.
 2. Tailwind CSS was replaced with a hand-written stylesheet. The scaffold's Tailwind 4 integration for Next 16 failed at build twice in this environment; one screen does not need the toolchain, and a build that cannot break during judging is worth more.
-3. Vitest was replaced with Node's test runner. The parts that must not regress are pure functions, and Node 22 runs TypeScript directly, so 29 tests run in about 400ms with no framework.
+3. Vitest was replaced with Node's test runner. The parts that must not regress are pure functions, and Node 22 runs TypeScript directly, so 33 tests run in about 400ms with no framework.
 4. Gemini Flash was replaced with Adaption, the event's AI partner, whose credits are part of every participant's package and which removes free-tier quota risk during judging. The provider sits behind an interface, so Gemini remains a drop-in.
 5. The model is no longer the primary extractor. Measurement showed it missed the vague terms in the organisers' own example; the deterministic lexicon owns them now and the model is a second opinion.
 

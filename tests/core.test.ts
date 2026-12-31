@@ -242,3 +242,9 @@ test("a reply that settles nothing leaves the open decisions open", async () => 
   assert.ok(cmp.stillOpen >= 3);
   assert.equal(cmp.changed, 0);
 });
+
+test("a unit letter inside the next word is not read as part of the amount", () => {
+  const budget = runRules("Budget is 60000, live by 20 March.").items.find((i) => i.field === "budget");
+  assert.equal(budget?.label, "Budget 60000");
+  assert.equal(budget?.quote, "Budget is 60000");
+});

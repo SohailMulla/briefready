@@ -43,7 +43,7 @@ With no API key the product still works: local mode runs the rules engine alone 
 ```bash
 npm install
 npm run dev            # http://localhost:3000
-npm test               # 29 tests over the validator, rules, merge, questions and copy
+npm test               # 33 tests over the validator, rules, merge, questions and copy
 npm run eval           # 31 labelled cases, writes eval/results.json
 ```
 
