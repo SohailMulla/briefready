@@ -9,6 +9,7 @@ import GapChecklist from "@/components/GapChecklist";
 import BriefEditor from "@/components/BriefEditor";
 import QuestionList from "@/components/QuestionList";
 import AssumptionLedger from "@/components/AssumptionLedger";
+import ReplyCheck from "@/components/ReplyCheck";
 
 export default function Home() {
   const [text, setText] = useState("");
@@ -246,6 +247,8 @@ export default function Home() {
               <AssumptionLedger review={review} fields={fields} />
             </div>
           </div>
+
+          <ReplyCheck review={review} />
 
           <details className="no-print" style={{ marginTop: 26 }}>
             <summary className="small muted">Preview the brief as markdown</summary>

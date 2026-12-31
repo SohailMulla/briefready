@@ -21,6 +21,7 @@ lib/
   provider.ts             provider interface, retry, fallback, local mode
   pipeline.ts             the whole review, in one pure function
   copy.ts                 the message and markdown outputs
+  compare.ts              the reply-against-brief comparison, pure and model-free
 eval/                     cases, runner, results
 tests/                    node:test
 ```

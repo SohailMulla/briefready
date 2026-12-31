@@ -13,7 +13,7 @@ This file exists so that the submission form's "features completed" list and its
 - An editable brief, with anything the builder types marked "you added this" and kept out of the client-facing text.
 - Deliverables checklist built only from confirmed items.
 - Prioritised questions, five by default, shown as one send-ready message you can paste to the client or copy.
-- Copy the brief as markdown.
+- Reply check: paste the client's reply and see which open decisions it settles, which it changes (with both quotes shown), and which are still open. Deterministic, no model call, and it never edits the brief itself.
 - Assumption ledger: client said, you added, still open.
 - Conflict detection: deadline versus scope, content after launch, direct contradiction.
 - Blocked-items panel: every item the quote check rejected, with its reason.
@@ -35,5 +35,6 @@ This file exists so that the submission form's "features completed" list and its
 
 - A server-stored shareable link with accounts. Deliberate: no database, no client data at rest.
 - A client-facing intake link where the client answers the questions. That is the next product step and it needs storage.
+- The reply check does not merge the reply into the brief automatically. It shows what changed and leaves the edit to you, because a silent overwrite of a client's own words is the failure this tool exists to prevent.
 - PDF export from the app. The print stylesheet covers the same need without a PDF library.
 - Multi-language interface. The lexicon is bilingual; the interface is English.

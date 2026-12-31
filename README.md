@@ -33,7 +33,7 @@ paste
   → gaps                              the nine decisions a website request usually leaves open
   → questions                         ordered by how much work each answer unblocks
   → conflicts                         deadline versus scope, content after launch, contradictions
-  → review                            one editable, copyable brief
+  → review                            one editable, copyable brief, plus a reply check
 ```
 
 With no API key the product still works: local mode runs the rules engine alone and says so in a banner. A demo that dies when a quota runs out is not a demo.

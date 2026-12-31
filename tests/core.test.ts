@@ -212,3 +212,33 @@ test("the word about on its own is not a hedged budget", () => {
   assert.equal(vague.includes("about"), false);
   assert.equal(vague.length, 0);
 });
+
+test("a reply that answers an open decision is counted as answered", async () => {
+  const { compareReply } = await import("../lib/compare.ts");
+  const original = buildReview("Hi, we need a modern website for our shop quickly. Home page, about us and contact page, and we want people to order on WhatsApp. I will send photos later. Budget is flexible.", null, { mode: "local", startedAt: Date.now(), repairAttempted: false });
+  const reply = buildReview("Live by 20 March, budget is 60000.", null, { mode: "local", startedAt: Date.now(), repairAttempted: false });
+  const cmp = compareReply(original, reply);
+  const budget = cmp.lines.find((l) => l.field === "budget");
+  assert.equal(budget?.state, "answered");
+  const deadline = cmp.lines.find((l) => l.field === "deadline");
+  assert.equal(deadline?.state, "answered");
+});
+
+test("a reply that contradicts the first message is marked changed, with both quotes", async () => {
+  const { compareReply } = await import("../lib/compare.ts");
+  const original = buildReview("Budget is 60000, live by 20 March.", null, { mode: "local", startedAt: Date.now(), repairAttempted: false });
+  const reply = buildReview("Budget is 45000.", null, { mode: "local", startedAt: Date.now(), repairAttempted: false });
+  const cmp = compareReply(original, reply);
+  const budget = cmp.lines.find((l) => l.field === "budget");
+  assert.equal(budget?.state, "changed");
+  assert.ok(budget?.originalQuote && budget?.replyQuote);
+});
+
+test("a reply that settles nothing leaves the open decisions open", async () => {
+  const { compareReply } = await import("../lib/compare.ts");
+  const original = buildReview("Need a site, budget is flexible.", null, { mode: "local", startedAt: Date.now(), repairAttempted: false });
+  const reply = buildReview("Thanks, will call you.", null, { mode: "local", startedAt: Date.now(), repairAttempted: false });
+  const cmp = compareReply(original, reply);
+  assert.ok(cmp.stillOpen >= 3);
+  assert.equal(cmp.changed, 0);
+});

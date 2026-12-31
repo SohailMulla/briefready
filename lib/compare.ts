@@ -1,0 +1,73 @@
+import type { FieldKey, Review } from "./types.ts";
+
+export type ReplyState = "changed" | "answered" | "new" | "still_unclear" | "still_open";
+
+export interface ReplyLine {
+  field: FieldKey;
+  label: string;
+  state: ReplyState;
+  originalQuote?: string;
+  replyQuote?: string;
+}
+
+export interface ReplyComparison {
+  lines: ReplyLine[];
+  changed: number;
+  answered: number;
+  stillOpen: number;
+}
+
+const ORDER: Record<ReplyState, number> = { changed: 0, new: 1, answered: 2, still_unclear: 3, still_open: 4 };
+
+function normalise(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/**
+ * Compare a client's reply against the brief built from the first request.
+ * Deterministic on purpose: no model call, so a changed number is a changed
+ * number and not a paraphrase of one.
+ */
+export function compareReply(original: Review, reply: Review): ReplyComparison {
+  const fields = new Set<FieldKey>();
+  for (const i of original.items) fields.add(i.field);
+  for (const g of original.gaps) fields.add(g.field);
+  for (const i of reply.items) fields.add(i.field);
+
+  const lines: ReplyLine[] = [];
+  for (const field of fields) {
+    const label =
+      original.gaps.find((g) => g.field === field)?.label ??
+      reply.gaps.find((g) => g.field === field)?.label ??
+      field;
+    const before = original.items.find((i) => i.field === field && i.state === "confirmed");
+    const nowConfirmed = reply.items.find((i) => i.field === field && i.state === "confirmed");
+    const nowUnclear = reply.items.find((i) => i.field === field && i.state === "unclear");
+    const wasAsked = original.gaps.some((g) => g.field === field && g.state !== "answered");
+
+    if (nowConfirmed) {
+      if (!before) {
+        lines.push({ field, label, state: wasAsked ? "answered" : "new", replyQuote: nowConfirmed.quote });
+      } else if (normalise(before.label) !== normalise(nowConfirmed.label)) {
+        lines.push({ field, label, state: "changed", originalQuote: before.quote, replyQuote: nowConfirmed.quote });
+      } else {
+        lines.push({ field, label, state: "answered", replyQuote: nowConfirmed.quote });
+      }
+      continue;
+    }
+    if (nowUnclear) {
+      lines.push({ field, label, state: "still_unclear", replyQuote: nowUnclear.quote });
+      continue;
+    }
+    if (!before) lines.push({ field, label, state: "still_open" });
+  }
+
+  lines.sort((a, b) => ORDER[a.state] - ORDER[b.state] || a.label.localeCompare(b.label));
+
+  return {
+    lines,
+    changed: lines.filter((l) => l.state === "changed").length,
+    answered: lines.filter((l) => l.state === "answered" || l.state === "new").length,
+    stillOpen: lines.filter((l) => l.state === "still_open" || l.state === "still_unclear").length,
+  };
+}
