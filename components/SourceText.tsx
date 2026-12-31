@@ -17,7 +17,7 @@ export default function SourceText({ text, items, activeId }: Props) {
   const merged: { start: number; end: number; state: string; ids: string[] }[] = [];
   for (const s of spans) {
     const last = merged[merged.length - 1];
-    if (last && s.start < last.end) {
+    if (last && s.start <= last.end) {
       last.end = Math.max(last.end, s.end);
       last.ids.push(s.id);
       if (s.state === "confirmed") last.state = "confirmed";

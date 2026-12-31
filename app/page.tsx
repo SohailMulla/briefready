@@ -191,7 +191,7 @@ export default function Home() {
 
       {review && (
         <>
-          <div className="row spread" style={{ marginBottom: 16 }}>
+          <div className="row spread no-print" style={{ marginBottom: 16 }}>
             <div className="row">
               <span className={`pill ${review.meta.mode === "hybrid" ? "confirmed" : "unclear"}`}>
                 {review.meta.mode === "hybrid" ? "full review" : "local review"}
