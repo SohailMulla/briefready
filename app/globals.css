@@ -84,3 +84,15 @@ mark.u { background: var(--unclear-bg); color: var(--unclear); padding: 1px 2px;
 .conflict { border: 1px solid #f0dcb8; background: #fffaf0; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; }
 pre.out { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; overflow: auto; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
 footer { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--muted); font-size: 13px; }
+
+@media print {
+  body { background: #fff; }
+  .wrap { max-width: none; padding: 0; }
+  button, .masthead, footer, details summary { display: none !important; }
+  .grid { display: block; }
+  .card { border: 0; padding: 0; }
+  .source { font-size: 11pt; }
+  h2 { margin-top: 14pt; }
+  .item { break-inside: avoid; }
+  a[href]::after { content: ""; }
+}

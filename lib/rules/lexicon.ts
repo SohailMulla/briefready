@@ -10,7 +10,7 @@ export interface VagueEntry {
 /** Words that look like requirements but do not settle a decision. */
 export const VAGUE: VagueEntry[] = [
   {
-    terms: ["modern", "clean", "sleek", "professional", "premium", "world-class", "beautiful", "stunning", "nice looking", "attractive", "classy", "elegant", "creative", "trendy", "funky"],
+    terms: ["modern", "clean", "sleek", "professional", "premium", "world-class", "beautiful", "stunning", "nice looking", "attractive", "classy", "elegant", "creative", "trendy", "funky", "look good", "looks good", "good looking"],
     decision: "visual direction, and the references that define it",
     question: "Which two or three sites do you like the look of, and what do you like about them?",
     field: "features",
@@ -22,7 +22,7 @@ export const VAGUE: VagueEntry[] = [
     field: "pages",
   },
   {
-    terms: ["quickly", "asap", "as soon as possible", "urgently", "urgent", "fast", "soon", "right away", "at the earliest", "by next week", "within a week", "jaldi", "lavkar"],
+    terms: ["quickly", "asap", "as soon as possible", "urgently", "urgent", "fast", "soon", "right away", "at the earliest", "by next week", "within a week", "within 7 days", "within 10 days", "within two weeks", "in 7 days", "in 10 days", "in two weeks", "two weeks", "one week", "jaldi", "lavkar"],
     decision: "the actual launch date, and whether content will arrive in time",
     question: "What date do you need the site live, and when will your content be ready?",
     field: "deadline",
@@ -34,13 +34,13 @@ export const VAGUE: VagueEntry[] = [
     field: "pages",
   },
   {
-    terms: ["high quality", "best quality", "top-notch", "seo-friendly", "seo friendly", "seo optimised", "seo optimized", "fast loading", "secure", "scalable", "future-proof", "responsive", "mobile-friendly", "mobile friendly", "user-friendly", "works on all devices"],
+    terms: ["high quality", "best quality", "top-notch", "seo-friendly", "seo friendly", "seo optimised", "seo optimized", "fast loading", "secure", "scalable", "future-proof", "responsive", "mobile-friendly", "mobile friendly", "user-friendly", "works on all devices", "optimised for mobile", "optimized for mobile", "rank on google", "rank on search"],
     decision: "the measurable target, and who tests it",
     question: "Which phones or browsers must it work on, and is there a speed or search target I should hit?",
     field: "features",
   },
   {
-    terms: ["budget is flexible", "budget flexible", "flexible budget", "budget is not a problem", "affordable", "cheap", "reasonable", "competitive", "we can discuss", "open to options", "budget no issue"],
+    terms: ["budget is flexible", "budget flexible", "flexible budget", "budget is not a problem", "affordable", "cheap", "reasonable", "competitive", "we can discuss", "open to options", "budget no issue", "negotiable", "flexible", "around 30000", "around 40000", "around 50000", "approximately", "roughly"],
     decision: "a figure or a ceiling to quote against",
     question: "What budget range are you working with?",
     field: "budget",

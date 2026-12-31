@@ -44,7 +44,9 @@ function extractPages(text: string, items: Item[]) {
     if (m) hits.push({ word: w, start: m.index, end: m.index + m[0].length });
   }
   hits.sort((a, b) => a.start - b.start);
-  if (hits.length >= 2) {
+  // A page list only counts as a page list when the request actually talks about pages.
+  const mentionsPages = /\bpages?\b/i.test(text);
+  if (hits.length >= 2 && mentionsPages) {
     push(items, text, "pages", "confirmed",
       `Named pages: ${hits.slice(0, 8).map((h) => h.word).join(", ")}`,
       hits[0].start, hits[hits.length - 1].end);
@@ -61,7 +63,7 @@ function extractDeadline(text: string, items: Item[]) {
   while ((m = abs2.exec(text))) {
     push(items, text, "deadline", "confirmed", `Launch by ${m[1]} ${m[2]}`, m.index, m.index + m[0].length);
   }
-  const rel = /\b(next|this|coming)\s+(week|month)\b|\bwithin\s+(\d+|two|three|four)\s+(days?|weeks?)\b|\bend of (the )?month\b|\bby month end\b/gi;
+  const rel = /\b(next|this|coming)\s+(week|month)\b|\bwithin\s+(\d+|two|three|four)\s+(days?|weeks?)\b|\bin\s+(\d+|two|three|four)\s+(days?|weeks?)\b|\bend of (the )?month\b|\bby month end\b|\bby\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/gi;
   while ((m = rel.exec(text))) {
     push(items, text, "deadline", "unclear", `Deadline stated as "${m[0]}"`, m.index, m.index + m[0].length, {
       decision: "the actual date",
