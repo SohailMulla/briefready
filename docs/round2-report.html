@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BriefReady — BuildWithBold India 2026, Round 2</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Georgia", "Times New Roman", serif; color: #1a1a1a; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  .sans { font-family: "Helvetica Neue", Arial, sans-serif; }
+  .eyebrow { font-family: Arial, sans-serif; font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase; color: #6b6b6b; display: flex; justify-content: space-between; border-bottom: 1px solid #1a1a1a; padding-bottom: 6px; margin-bottom: 18px; }
+  h1 { font-size: 26pt; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 8px; font-weight: 600; }
+  .sub { font-size: 12pt; color: #444; margin: 0 0 16px; font-style: italic; }
+  h2 { font-family: Arial, sans-serif; font-size: 9pt; letter-spacing: .1em; text-transform: uppercase; color: #1a1a1a; margin: 22px 0 8px; padding-top: 8px; border-top: 1px solid #d8d4ca; }
+  h3 { font-family: Arial, sans-serif; font-size: 9.5pt; margin: 14px 0 4px; }
+  p { margin: 0 0 8px; }
+  .meta { font-family: Arial, sans-serif; font-size: 8.5pt; color: #555; display: grid; grid-template-columns: 90px 1fr; gap: 2px 10px; margin: 14px 0 6px; }
+  .meta b { font-weight: 600; color: #1a1a1a; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-family: Arial, sans-serif; font-size: 8.5pt; }
+  th { text-align: left; border-bottom: 1px solid #1a1a1a; padding: 5px 6px; font-weight: 600; }
+  td { border-bottom: 1px solid #e3e0d8; padding: 5px 6px; vertical-align: top; }
+  .quote { border-left: 3px solid #1f7a4d; padding: 6px 10px; background: #f4faf6; font-size: 10pt; margin: 8px 0; }
+  .num { font-family: Arial, sans-serif; font-size: 20pt; font-weight: 600; }
+  .stat { display: inline-block; width: 19%; vertical-align: top; }
+  .stat div.small { font-family: Arial, sans-serif; font-size: 7.5pt; color: #6b6b6b; }
+  code { font-family: "SF Mono", Menlo, monospace; font-size: 8.5pt; background: #f4f2ec; padding: 1px 3px; }
+  ul { margin: 4px 0 10px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+  .footer { margin-top: 20px; border-top: 1px solid #d8d4ca; padding-top: 8px; font-family: Arial, sans-serif; font-size: 7.5pt; color: #6b6b6b; }
+  .pagebreak { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="eyebrow"><span>BUILDWITHBOLD INDIA 2026 · BUILDX WITH WE CODE CODERS</span><span>ROUND 2, THE FINAL · PROJECT DOCUMENT</span></div>
+
+<h1>BriefReady</h1>
+<p class="sub">A brief builder that refuses to guess: paste a project request, get back what is confirmed, what is unclear, what is missing, and the questions to send the client.</p>
+
+<div class="meta">
+  <b>Team</b><span>sohailmulla901</span>
+  <b>Submitted by</b><span>Sohail Siraj Mulla, team leader and sole participating member</span>
+  <b>Round 2</b><span>31 December 2026 10:00 to 2 January 2027 10:00 IST, 48 hours</span>
+  <b>Live product</b><span>https://briefready-eta-ecru.vercel.app</span>
+  <b>Repository</b><span>https://github.com/SohailMulla/briefready</span>
+  <b>Evaluation</b><span>https://briefready-eta-ecru.vercel.app/eval</span>
+</div>
+
+<h2>01 What this is</h2>
+<p>BriefReady takes one pasted project request and returns a review. Every line in that review is in exactly one of three states: <b>confirmed</b>, with the client's own words quoted; <b>unclear</b>, with the decision the wording hides named; or <b>missing</b>, with a question attached. The builder edits the brief, copies the questions and sends them. Nothing is invented, and the tool shows you what it refused to claim.</p>
+
+<div class="quote">If a claim cannot be quoted from the request, BriefReady does not make it. That rule is enforced in code, not requested in a prompt.</div>
+
+<h2>02 The problem it answers</h2>
+<p>The organisers' own example is the whole problem: "build a modern website quickly". No page count, no feature list, no content owner, no date, no definition of done. The builder fills those gaps privately, then the quote, the build and the client's expectation drift apart until one becomes a disagreement about money or a missed launch.</p>
+<p>The slice this product takes on is narrow on purpose: the ten minutes between receiving a request and replying to it. Not contracts, not pricing, not project management. One paste in, one editable brief out.</p>
+<p>The users are the builder who quotes from chat, with no account manager and no intake form, and the small business client who wrote one paragraph and meant it loosely.</p>
+
+<h2>03 What was built</h2>
+<table>
+  <tr><th style="width:30%">Part</th><th>What it does</th></tr>
+  <tr><td>Paste and review</td><td>One box. The request comes back untouched, with confirmed phrases in green and vague ones in amber. Clicking an item scrolls to its phrase.</td></tr>
+  <tr><td>Three states</td><td>Confirmed with a quote, unclear with the hidden decision, missing with a question.</td></tr>
+  <tr><td>Gap checklist</td><td>The nine decisions a website request usually leaves open: pages, features, integrations, content owner, deadline, definition of done, revisions, payment, hosting and domain, budget.</td></tr>
+  <tr><td>Editable brief</td><td>Every field editable. A value the builder types is marked "you added this" and never prints as a client requirement. Deliverables checklist built only from confirmed items.</td></tr>
+  <tr><td>Questions</td><td>Five by default, ordered by how much work each answer unblocks, copyable as one plain message.</td></tr>
+  <tr><td>Assumption ledger</td><td>Three counts: client said, you added, still open. Plus conflicts where the request contradicts itself.</td></tr>
+  <tr><td>Blocked items</td><td>Every item the quote check rejected, with its reason. This is the visible record of the model's failures.</td></tr>
+  <tr><td>Share and print</td><td>The whole brief travels in the URL fragment, so a colleague opens it with no account and nothing is stored. A print stylesheet makes a one-page client-facing copy.</td></tr>
+  <tr><td>Local mode</td><td>No API key, no model: the rules engine alone, with a banner that says so.</td></tr>
+  <tr><td>Redaction</td><td>On by default. Emails and phone numbers are masked in the browser before anything leaves it.</td></tr>
+</table>
+
+<h2>04 Architecture and the hard part</h2>
+<p>One Next.js app, one server route, no database. The pipeline is a pure function: rules engine always, one model call when configured, quote validator, merge, gaps, questions, conflicts.</p>
+
+<h3>Making fabrication structurally impossible</h3>
+<ul>
+  <li><b>Quote-anchored output.</b> Every item must carry a quote and a field. There is no shape for a claim without one.</li>
+  <li><b>Exact-substring verification.</b> The request is normalised for punctuation and whitespace only, with an offset map back to the original characters. The quote must be a contiguous run. A paraphrase fails.</li>
+  <li><b>Demotion, not deletion.</b> A failed item goes to the blocked panel with a reason. Silent correction would hide the model's failure; showing it is how the prompts were tuned.</li>
+  <li><b>Rules win on numbers.</b> Where the rules engine and the model disagree on a page count, a date or a budget, the quoted text wins, because the rules engine cannot hallucinate.</li>
+  <li><b>Measurement.</b> 25 labelled cases, published on /eval, with the numbers below.</li>
+</ul>
+
+<h3>Why the rules engine is not optional</h3>
+<p>In a provider test before the build, the model missed "modern", "quickly" and "flexible" in the organisers' own example and marked a flexible budget as confirmed. A lexicon catches all three in microseconds and cannot invent. The model is a second opinion for paraphrase; it is never the only opinion.</p>
+
+<h3>Reliability</h3>
+<p>The provider returned a 5xx on roughly one request in ten during testing. The app retries once, tries a second model, then falls back to local mode with the error visible in the banner. A judge hitting a bad minute still sees the product's argument rather than an error page.</p>
+
+<h2>05 The three improvements named in Round 1, delivered</h2>
+<p>Round 1 promised these for a Round 3. The organiser made Round 2 the final round, so they are here.</p>
+<table>
+  <tr><th style="width:28%">Improvement</th><th>What shipped</th></tr>
+  <tr><td>Assumption ledger with conflict detection</td><td>Every line tagged client said, you added, or still open, with counts, plus three structural conflict rules: deadline against scope, content arriving after launch, and direct contradiction. A fourth, budget against scope, is deliberately not built because it needs pricing knowledge the tool does not have.</td></tr>
+  <tr><td>Evaluation set with published accuracy</td><td>25 labelled cases, a runner that writes results.json, and a page that renders it. Rerunnable with <code>npm run eval</code>.</td></tr>
+  <tr><td>Shareable brief and print view</td><td>Brief encoded in the URL fragment, nothing stored, plus a one-page print stylesheet.</td></tr>
+</table>
+
+<h2 class="pagebreak">06 Evidence</h2>
+<p>From the committed evaluation run over 25 labelled cases, deterministic rules plus the model where configured:</p>
+<div>
+  <div class="stat"><div class="num">99%</div><div class="small">confirmed precision</div></div>
+  <div class="stat"><div class="num">85%</div><div class="small">confirmed recall</div></div>
+  <div class="stat"><div class="num">91%</div><div class="small">unclear recall</div></div>
+  <div class="stat"><div class="num">100%</div><div class="small">missing-field recall</div></div>
+  <div class="stat"><div class="num">98%</div><div class="small">question coverage</div></div>
+</div>
+<p style="margin-top:10px">Confirmed precision is the number that matters most, because a false "confirmed" is the failure the product exists to prevent. It is 99% across the set; the one miss is a page word that is also a feature word, and it is recorded in the table on /eval rather than smoothed over.</p>
+
+<h3>Real-request testing</h3>
+<p>Three real requests, written in Hinglish by the person this was built for, run against the live deployment. What they found:</p>
+<ul>
+  <li>A gaming parlour request produced one low-value unclear item ("lighting setup") and no false confirmations. Noise, not a lie, and it is recorded as such.</li>
+  <li>An advance-booking request caught "booking" as confirmed and left the deposit question open rather than inferring it.</li>
+  <li>A portfolio rebuild exposed a real error: "portfolio" was mapped to a Gallery feature. It was removed from the feature lexicon and kept as a page word.</li>
+</ul>
+<p>Three lexicon additions came out of those runs: "kab tak", "kitna" and "accha", plus "customer attract" as an audience phrase with no measurable target. The full record, including what did not work, is in TESTING.md.</p>
+
+<h2>07 What changed from the original proposal, and why</h2>
+<table>
+  <tr><th style="width:26%">Change</th><th>Why</th></tr>
+  <tr><td>The window became 48 hours, and Round 2 became the final round</td><td>The organiser's change, not mine. The three improvements planned for Round 3 moved into Round 2, and the final report that Round 3 promised is this document.</td></tr>
+  <tr><td>Tailwind replaced with a hand-written stylesheet</td><td>The scaffold's Tailwind 4 integration for Next 16 failed at build twice in this environment. One screen does not need the toolchain, and a build that cannot break at 2am is worth more than a utility framework.</td></tr>
+  <tr><td>Vitest replaced with Node's test runner</td><td>The parts that must not regress are pure functions. Node 22 runs TypeScript directly, so 18 tests run in about 300ms with no framework and no config.</td></tr>
+  <tr><td>Gemini Flash replaced with Adaption</td><td>Adaption is the event's AI technology partner, the credits are part of what every participant is given, and it removes free-tier quota risk during judging. The provider sits behind an interface, so Gemini remains a drop-in.</td></tr>
+  <tr><td>The model is not the primary extractor</td><td>Measured, not assumed: it missed the vague terms in the organisers' own example. The lexicon owns them now.</td></tr>
+</table>
+
+<h2>08 What does not work yet</h2>
+<ul>
+  <li><b>Hinglish and Marathi input.</b> Understood only as far as the lexicon reaches. It degrades to questions rather than false claims, which is the right failure, but it is a real limit.</li>
+  <li><b>Conflict detection is structural only.</b> Three rules. Budget against scope is not built, on purpose.</li>
+  <li><b>The source highlight splits into two marks</b> where a quote and a vague term overlap. Cosmetic.</li>
+  <li><b>The model occasionally returns a low-value item</b> with a valid quote. It is shown as unclear and can be ignored; it is never shown as confirmed.</li>
+  <li><b>No stored links, no accounts, no history.</b> A deliberate privacy choice, and also a missing feature for a team that wants to keep past briefs.</li>
+</ul>
+
+<h2>09 Responsible design</h2>
+<p><b>Privacy.</b> No accounts, no database, no analytics on pasted text. The only server code is one route that calls the model with a fixed schema, an 8,000-character cap and a per-IP rate limit. Redaction masks emails and phone numbers in the browser before anything leaves it. Sharing puts the brief in the URL fragment, which browsers do not send to servers.</p>
+<p><b>Security.</b> The key lives on the server and never reaches the browser. Input is capped before any model call. Rate limiting is per IP. The model's output is schema-validated and quote-validated before it is used.</p>
+<p><b>Human oversight.</b> The tool never sends anything to a client. It drafts; the builder edits and sends. Builder-supplied values are labelled as such and cannot be promoted to client requirements without a new quote. The client never sees the builder's guesses presented as their own words.</p>
+<p><b>Honesty.</b> "To be confirmed" is a first-class output, not a failure state. The blocked-items panel shows what the tool refused to claim.</p>
+
+<h2>10 Where this goes next</h2>
+<ul>
+  <li><b>Client-facing intake.</b> The same questions as a link the client fills in, so the answers land in the brief. This needs storage, which is why it is not in this build.</li>
+  <li><b>Change requests.</b> The ledger becomes a scope history: each new message compared against the agreed brief, and the difference priced instead of absorbed.</li>
+  <li><b>Templates by project type.</b> The gap checklist already knows what a website request leaves out; the same structure works for a landing page, an app, a redesign or a video edit.</li>
+  <li><b>Deeper Hinglish and Marathi.</b> The rules layer is the hard part there, not the model.</li>
+  <li><b>Studio mode.</b> Shared briefs and a library of past briefs for teams of five and up, while the solo tool stays free.</li>
+</ul>
+
+<h2>11 Contribution and disclosures</h2>
+<p>Sohail Siraj Mulla, team leader and sole participating member. Role declared in Round 1: AI / ML and full-stack development. He owns the product decisions and the scope, designs the extraction schema, the three states and the provenance validator, reviews every change, runs the testing and submits.</p>
+<p><b>AI tools.</b> An AI coding agent (Instinct) wrote code under his direction and reviewed diffs; it does not decide scope and does not submit. The product calls a hosted model at runtime (Adaption, an event partner) behind an interface with a model-free local mode.</p>
+<p><b>Prior work.</b> The scaffold is <code>create-next-app</code> boilerplate. No application code from any earlier project is used. Planning and design were done before the window, which the rules allow: "You may research, plan and discuss ideas before the event. Thinking is not building." Every line of code in the repository was written inside the window, and the commit history shows it.</p>
+<p><b>Libraries.</b> Next.js, React, TypeScript, zod, and Node's built-in test runner. No UI framework.</p>
+
+<div class="footer">BuildWithBold India 2026, Round 2 submission · team sohailmulla901 · Sohail Siraj Mulla · 1 January 2027</div>
+
+</body>
+</html>

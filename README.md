@@ -4,6 +4,7 @@ A brief builder that refuses to guess. Paste a project request and get back what
 
 - Live: https://briefready-eta-ecru.vercel.app
 - Evaluation numbers: https://briefready-eta-ecru.vercel.app/eval
+- Project document (PDF): https://drive.google.com/file/d/1TZRGhjTr_nRyZss9zaaiGxWYs_NoRDc_/view
 - Built for BuildWithBold India 2026, Round 2 (31 Dec 2026 10:00 to 2 Jan 2027 10:00 IST). Round 2 is the final round.
 
 ## The problem
