@@ -83,7 +83,7 @@ function extractFeatures(text: string, items: Item[]) {
       const m = re.exec(text);
       if (!m) continue;
       const negated = hasNegation(text, m.index);
-      const field: FieldKey = entry.field === "integrations" ? "integrations" : entry.field;
+      const field: FieldKey = entry.field;
       push(items, text, field, "confirmed",
         negated ? `No ${entry.label.toLowerCase()}` : entry.label,
         m.index, m.index + m[0].length,

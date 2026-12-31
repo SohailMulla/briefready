@@ -68,7 +68,7 @@ export const VAGUE: VagueEntry[] = [
 export interface FeatureEntry {
   terms: string[];
   label: string;
-  field: "features" | "integrations";
+  field: FieldKey;
 }
 
 export const FEATURES: FeatureEntry[] = [
