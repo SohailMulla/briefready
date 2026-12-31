@@ -6,7 +6,7 @@ Everything here is generated from `FEATURES.md`, `TESTING.md` and the project do
 
 - Live product: https://briefready-eta-ecru.vercel.app
 - Source repository: https://github.com/SohailMulla/briefready (public, checked through the GitHub API: `private: false`)
-- Project PDF: https://drive.google.com/file/d/1TZRGhjTr_nRyZss9zaaiGxWYs_NoRDc_/view (anyone with the link, viewer, set explicitly)
+- Project PDF: https://drive.google.com/file/d/1mwekhfdPqUaJRA8WYbEwqr_2ZmWDkKZA/view (anyone with the link, viewer, set explicitly)
 
 ## Features completed
 
