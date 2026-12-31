@@ -99,8 +99,39 @@ export function buildReview(
     seenLabels.add(key);
     return true;
   });
+  // Two answers to one question are a conflict, not two confirmed facts.
+  const byField = new Map<string, Item[]>();
+  for (const item of merged.items) {
+    if (item.state !== "confirmed") continue;
+    const list = byField.get(item.field) ?? [];
+    list.push(item);
+    byField.set(item.field, list);
+  }
+  const contested: { field: string; items: Item[] }[] = [];
+  for (const [field, list] of byField) {
+    if (list.length < 2) continue;
+    const positive = list.filter((i) => !/^no /i.test(i.label));
+    const negative = list.filter((i) => /^no /i.test(i.label));
+    const bothPolarities = positive.length > 0 && negative.length > 0;
+    const twoValues = ["pages", "budget", "deadline"].includes(field) && list.length > 1;
+    if (!bothPolarities && !twoValues) continue;
+    for (const item of list) {
+      item.state = "unclear";
+      item.decision = "the request answers this twice, differently";
+    }
+    contested.push({ field, items: list });
+  }
+
   const gaps = computeGaps(merged.items);
   const conflicts = detectConflicts(text, merged.items);
+  for (const c of contested) {
+    conflicts.unshift({
+      kind: "contradiction",
+      aItemId: c.items[0].id,
+      bItemId: c.items[1].id,
+      explanation: `Two different answers to ${c.field.replace(/_/g, " ")}: ${c.items.map((i) => `"${i.quote ?? i.label}"`).join(" and ")}. One of them is the real answer.`,
+    });
+  }
   const conflictFields = conflicts.flatMap((c) => merged.items.filter((i) => i.id === c.aItemId || i.id === c.bItemId).map((i) => i.field));
   const questions = buildQuestions(merged.items, gaps, rules.vagueTerms, conflictFields);
 

@@ -75,7 +75,7 @@ Next.js 16 (App Router) and TypeScript on Vercel, with zod contracts shared by c
 
 ```
 1. Hinglish and Marathi input is understood only as far as the lexicon reaches. It degrades to questions rather than false claims, which is the right failure, but it is a real limit.
-2. Conflict detection is structural only: three rules. Budget against scope is deliberately not built, because it needs pricing knowledge the tool does not have and a confident wrong warning about money is worse than none.
+2. Conflict detection is structural only: five rules. Budget against scope is deliberately not built, because it needs pricing knowledge the tool does not have and a confident wrong warning about money is worse than none.
 3. The model occasionally returns a low-value item with a valid quote. It is shown as unclear and can be ignored; it is never shown as confirmed.
 4. Model latency occasionally reaches about ten seconds when the provider returns an error and the retry path runs. It always recovers, and local mode covers the case where it does not.
 5. There are no stored links, no accounts and no history. That is a deliberate privacy choice, and also a missing feature for a team that wants to keep past briefs.

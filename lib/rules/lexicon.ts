@@ -112,4 +112,11 @@ export const NEGATORS = [
   "don't need", "dont need", "do not need", "not required", "no need",
   "don't want", "dont want", "do not want", "dont want any", "don't want any",
   "not interested", "not looking for", "won't need", "wont need", "can't have", "cant have",
+  "no need for", "not needed", "not wanted",
+];
+
+/** Negation that follows the thing, common in Hinglish and in speech. */
+export const NEGATORS_AFTER = [
+  "nahi", "nahin", "nako", "naka", "mat", "skip karo", "skip kar", "cancel karo", "hata do",
+  "chahiye nahi", "nahi chahiye", "not needed", "not required", "not wanted", "no thanks",
 ];

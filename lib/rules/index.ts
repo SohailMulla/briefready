@@ -1,5 +1,5 @@
 import type { FieldKey, Gap, Item, VagueTerm } from "../types.ts";
-import { FEATURES, GAP_FIELDS, NEGATORS, VAGUE } from "./lexicon.ts";
+import { FEATURES, GAP_FIELDS, NEGATORS, NEGATORS_AFTER, VAGUE } from "./lexicon.ts";
 
 const PAGE_WORDS = ["home", "about", "contact", "services", "products", "gallery", "blog", "faq", "pricing", "team", "portfolio", "menu", "reviews", "careers"];
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
@@ -20,13 +20,15 @@ function push(items: Item[], text: string, field: FieldKey, state: Item["state"]
   });
 }
 
-const FILLER = "(?:\\s+(?:the|a|an|any|our|its|all|those|these|of|this|that))*";
+const FILLER = "(?:\\s+(?:the|a|an|any|our|its|all|those|these|of|this|that|for))*";
 
 function hasNegation(text: string, index: number): boolean {
   const before = text.slice(Math.max(0, index - 40), index).toLowerCase().replace(/[\u2019\u02bc]/g, "'");
-  return NEGATORS.some((n) =>
+  if (NEGATORS.some((n) =>
     new RegExp(`(^|[^a-z])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${FILLER}\\s*[^a-z]*$`).test(before),
-  );
+  )) return true;
+  const after = text.slice(index, index + 40).toLowerCase().replace(/[\u2019\u02bc]/g, "'");
+  return NEGATORS_AFTER.some((n) => new RegExp(`^[a-z ]{0,20}[^a-z]${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`).test(after));
 }
 
 function cleanPageName(raw: string): string {
@@ -66,8 +68,13 @@ function readPageNames(text: string): { names: string[]; start: number; end: num
     if (names.length < 2) continue;
     const tail = text.slice(offset + list.length, offset + list.length + 90);
     const dropped = [...tail.matchAll(/\b(?:skip|remove|drop|no)\s+(?:the\s+)?([a-z][\w ]{1,20})/gi)].map((r) => r[1].trim().toLowerCase());
-    const kept = names.filter((n) => !dropped.some((d) => n.toLowerCase().includes(d) || d.includes(n.toLowerCase())));
-    return { names: kept.length > 0 ? kept : names, start: offset, end: offset + list.length };
+    const kept = names.filter((n) => {
+      if (dropped.some((d) => n.toLowerCase().includes(d) || d.includes(n.toLowerCase()))) return false;
+      const at = text.toLowerCase().indexOf(n.toLowerCase(), offset);
+      return at === -1 ? true : !hasNegation(text, at);
+    });
+    if (kept.length < 2) return null;
+    return { names: kept, start: offset, end: offset + list.length };
   }
   return null;
 }
@@ -146,17 +153,36 @@ function insideContent(items: Item[], start: number, end: number): boolean {
   return items.some((i) => i.field === "content" && i.span && start >= i.span.start && end <= i.span.end);
 }
 
+const LAUNCH_CUE = /\b(by|before|launch|live|deliver|deadline|go live|need it|ready|start|due)\b/i;
+
+function isHeaderLine(text: string, index: number): boolean {
+  const lineStart = text.lastIndexOf("\n", index) + 1;
+  return /^\s*(date|sent|from|to|subject)\s*:/i.test(text.slice(lineStart, index + 1));
+}
+
+function isPast(text: string, start: number, end: number): boolean {
+  // Only a date with an explicit year can be in the past; "20 March" means the next one.
+  const snippet = text.slice(Math.max(0, start - 6), end + 6);
+  const m = snippet.match(/\b(20\d{2})\b/);
+  if (!m) return false;
+  return parseInt(m[1], 10) < new Date().getFullYear();
+}
+
 function extractDeadline(text: string, items: Item[]) {
   const abs = /\b(\d{1,2})\s*(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b/gi;
   let m: RegExpExecArray | null;
   while ((m = abs.exec(text))) {
     if (insideContent(items, m.index, m.index + m[0].length)) continue;
+    if (isHeaderLine(text, m.index) || isPast(text, m.index, m.index + m[0].length)) continue;
+    if (!LAUNCH_CUE.test(text.slice(Math.max(0, m.index - 50), m.index + m[0].length + 30))) continue;
     push(items, text, "deadline", "confirmed", `Launch by ${m[1]} ${m[2]}`, m.index, m.index + m[0].length);
   }
   const abs2 = /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})\b/gi;
   while ((m = abs2.exec(text))) {
     if (insideContent(items, m.index, m.index + m[0].length)) continue;
     if (insideContent(items, m.index, m.index + m[0].length)) continue;
+    if (isHeaderLine(text, m.index) || isPast(text, m.index, m.index + m[0].length)) continue;
+    if (!LAUNCH_CUE.test(text.slice(Math.max(0, m.index - 50), m.index + m[0].length + 30))) continue;
     push(items, text, "deadline", "confirmed", `Launch by ${m[1]} ${m[2]}`, m.index, m.index + m[0].length);
   }
   const event = /\b(?:before|by|until|till)\s+(?:the\s+)?(diwali|holi|eid|christmas|navratri|navaratri|ganesh chaturthi|ganpati|dussehra|dasara|rakhi|raksha bandhan|onam|pongal|baisakhi|new year|wedding season|shaadi season|monsoon|summer)\b/gi;
@@ -174,7 +200,7 @@ function extractDeadline(text: string, items: Item[]) {
 }
 
 function extractMoney(text: string, items: Item[]) {
-  const money = /(?:₹|rs\.?|inr)\s?(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|thousand|lakh|lac|l)?\b|\b(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|thousand|lakh|lac)\b/gi;
+  const money = /(?:₹|rs\.?|inr)\s?(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|thousand|lakh|lac|l)?\b(?!\s*[-–]\s*\d)|\b(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|thousand|lakh|lac)\b/gi;
   let m: RegExpExecArray | null;
   while ((m = money.exec(text))) {
     const amount = m[1] ?? m[3];
@@ -182,7 +208,11 @@ function extractMoney(text: string, items: Item[]) {
     push(items, text, "budget", "confirmed", `Budget ${amount}${unit}`, m.index, m.index + m[0].length);
   }
   // A bare figure only counts as money when the sentence says it is the budget.
-  const anchored = /\bbudget\b[^.\n\d]{0,24}(?:around\s+|about\s+|approx\.?\s*|approximately\s+|roughly\s+)?(?:₹|rs\.?|inr)?\s?(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|thousand|lakh|lac|l)?\b(?!\s*(?:page|pages|week|weeks|day|days|round|rounds|%|percent))/gi;
+  const anchored = /\bbudget\b[^.\n\d]{0,24}(?:around\s+|about\s+|approx\.?\s*|approximately\s+|roughly\s+)?(?:₹|rs\.?|inr)?\s?(\d+(?:,\d+)*(?:\.\d+)?)\s*(k|thousand|lakh|lac|l)?\b(?!\s*(?:[-\u2013]\s*)?\d)(?!\s*(?:page|pages|week|weeks|day|days|round|rounds|%|percent))/gi;
+  const corrected = /\b(?:actually|instead|correction|rather|make that|make it)\b[^.\n]{0,20}?(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakh|lac|l)?\b/gi;
+  while ((m = corrected.exec(text))) {
+    push(items, text, "budget", "confirmed", `Budget ${m[1]}${m[2] ?? ""}`, m.index, m.index + m[0].length);
+  }
   while ((m = anchored.exec(text))) {
     const amount = m[1];
     const unit = m[2] ?? "";

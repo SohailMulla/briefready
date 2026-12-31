@@ -2,6 +2,19 @@ import type { Item, ModelItem, RemovedItem } from "./types.ts";
 import { locateQuote } from "./validate.ts";
 
 const NUMERIC_FIELDS = new Set(["pages", "budget", "deadline"]);
+const STOPWORDS = new Set(["the", "and", "with", "from", "this", "that", "your", "you", "for", "into", "have", "has", "are", "was", "not", "all", "any", "can", "will", "would"]);
+
+/** A label may not claim a word that neither its quote nor the request contains. */
+function labelSupported(label: string, quote: string, text: string): boolean {
+  const q = quote.toLowerCase();
+  const t = text.toLowerCase();
+  return label
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length > 3 && !STOPWORDS.has(w))
+    .every((w) => q.includes(w) || t.includes(w));
+}
 
 function overlaps(a?: { start: number; end: number }, b?: { start: number; end: number }): boolean {
   if (!a || !b) return false;
@@ -29,6 +42,11 @@ export function mergeItems(
     const span = locateQuote(text, candidate.quote);
     if (!span) {
       removed.push({ label: candidate.label, reason: "quote_not_found", quote: candidate.quote });
+      continue;
+    }
+    if (!labelSupported(candidate.label, candidate.quote, text)) {
+      // The quote is real but the label says more than it does. That is a fabrication.
+      removed.push({ label: candidate.label, reason: "label_not_in_quote", quote: candidate.quote });
       continue;
     }
 

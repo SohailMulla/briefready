@@ -181,7 +181,7 @@ export default function Home() {
             <div className="small muted">{text.length}/8000</div>
           </div>
           {error && (
-            <div className="banner err" style={{ marginTop: 14 }}>
+            <div className="banner err" role="alert" aria-live="assertive" style={{ marginTop: 14 }}>
               {error}
             </div>
           )}
@@ -196,7 +196,7 @@ export default function Home() {
           <h1 style={{ marginBottom: 14 }}>The brief for this request</h1>
           <div className="row spread no-print" style={{ marginBottom: 16 }}>
             <div className="row">
-              <span className={`pill ${review.meta.mode === "hybrid" ? "confirmed" : "unclear"}`}>
+              <span aria-live="polite" className={`pill ${review.meta.mode === "hybrid" ? "confirmed" : "unclear"}`}>
                 {review.meta.mode === "hybrid" ? "full review" : "local review"}
               </span>
               <span className="small muted">

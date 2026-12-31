@@ -94,6 +94,9 @@ pre.out { background: #fff; border: 1px solid var(--line); border-radius: var(--
 footer { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--muted); font-size: 13px; }
 
 @media print {
+  .field input:placeholder-shown { display: none; }
+  .field:has(input:placeholder-shown) { display: none; }
+  .field input { border: 0; padding: 0; }
   body { background: #fff; }
   .wrap { max-width: none; padding: 0; }
   button, .masthead, footer, details summary { display: none !important; }

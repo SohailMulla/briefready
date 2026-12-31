@@ -27,7 +27,16 @@ export default function ReviewPanel({ items, vague, onSelect }: Props) {
                 <div
                   key={i.id}
                   className={`item ${i.state}`}
+                  role={i.span ? "button" : undefined}
+                  tabIndex={i.span ? 0 : undefined}
+                  aria-label={i.span ? `${i.label}. Jump to the phrase in the request.` : undefined}
                   onClick={() => onSelect(i)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelect(i);
+                    }
+                  }}
                   style={{ cursor: i.span ? "pointer" : "default" }}
                 >
                   <div>
