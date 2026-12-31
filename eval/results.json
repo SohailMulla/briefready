@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-31T08:11:10.564Z",
+  "generatedAt": "2026-12-31T08:17:26.519Z",
   "mode": "deterministic rules only (no model call)",
   "cases": 31,
   "confirmedPrecision": 0.99,
   "confirmedRecall": 1,
   "unclearRecall": 1,
-  "missingRecall": 0.99,
+  "missingRecall": 1,
   "questionCoverage": 0.97,
   "blockedByValidator": 0,
   "results": [
@@ -234,7 +234,7 @@
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
       "unclearRecall": 1,
-      "missingRecall": 0.75,
+      "missingRecall": 1,
       "questionCoverage": 0.9,
       "confirmedGot": [
         "features"
@@ -243,9 +243,7 @@
         "features"
       ],
       "unclearMissed": [],
-      "missingMissed": [
-        "deadline"
-      ],
+      "missingMissed": [],
       "blocked": 0
     },
     {

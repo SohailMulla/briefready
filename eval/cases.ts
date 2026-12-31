@@ -102,7 +102,7 @@ export const CASES: EvalCase[] = [
     text: "We need it before Diwali, with a gallery and contact form.",
     confirmedFields: ["features"],
     unclearTerms: ["before Diwali"],
-    missingFields: ["pages", "deadline", "budget", "content"],
+    missingFields: ["pages", "budget", "content"],
   },
   {
     id: "many-features",

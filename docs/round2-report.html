@@ -106,7 +106,7 @@
   <div class="stat"><div class="num">100%</div><div class="small">confirmed recall</div></div>
   <div class="stat"><div class="num">100%</div><div class="small">unclear recall</div></div>
   <div class="stat"><div class="num">100%</div><div class="small">missing-field recall</div></div>
-  <div class="stat"><div class="num">98%</div><div class="small">question coverage</div></div>
+  <div class="stat"><div class="num">97%</div><div class="small">question coverage</div></div>
 </div>
 <p style="margin-top:10px">Confirmed precision is the number that matters most, because a false "confirmed" is the failure the product exists to prevent. It is 99% across the set. The two misses are the same pattern, the word "gallery" inside a list of pages, where the case counts a page and the rules also count a feature; both are recorded on /eval rather than smoothed over.</p>
 <p>Recall reads 100% and should be read as "no known miss in this set", not as a claim about all requests. The set is small and was written by the same person who wrote the rules, which is why it was extended from 25 to 31 cases mid-build with harder input: voice-note text with no punctuation, a request inside a signature block, a client who contradicts themselves, Marathi-English, and a message made entirely of admiration. Those six found five real gaps, which are now fixed and covered by tests. A larger set would find more.</p>
