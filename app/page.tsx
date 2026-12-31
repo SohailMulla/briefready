@@ -27,11 +27,19 @@ export default function Home() {
       if (!hash.startsWith("#b=")) return false;
       try {
         const payload = JSON.parse(decodeURIComponent(atob(hash.slice(3))));
-        if (!payload?.review) return false;
-        setReview(payload.review as Review);
-        setText(payload.review.requestText ?? "");
-        setFields(payload.fields ?? {});
-        return true;
+        if (payload?.review) {
+          setReview(payload.review as Review);
+          setText(payload.review.requestText ?? "");
+          setFields(payload.fields ?? {});
+          return true;
+        }
+        if (typeof payload?.t === "string") {
+          setText(payload.t);
+          setFields(payload.f ?? {});
+          void run(payload.t);
+          return true;
+        }
+        return false;
       } catch (err) {
         console.error("share link could not be read", err);
         setError("That share link could not be read. Paste the request again, or ask for a new link.");
@@ -66,15 +74,16 @@ export default function Home() {
       .replace(/\b\d{5}\s?\d{5}\b/g, "[phone]");
   }
 
-  async function run() {
-    if (!text.trim()) {
+  async function run(input?: string) {
+    const source = input ?? text;
+    if (!source.trim()) {
       setError("Paste a project request first.");
       return;
     }
     setLoading(true);
     setError(null);
     try {
-      const outbound = redact ? mask(text) : text;
+      const outbound = redact ? mask(source) : source;
       const res = await fetch("/api/review", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -105,7 +114,7 @@ export default function Home() {
 
   async function share() {
     if (!review) return;
-    const payload = btoa(encodeURIComponent(JSON.stringify({ review, fields })));
+    const payload = btoa(encodeURIComponent(JSON.stringify({ t: review.requestText, f: fields })));
     const url = `${window.location.origin}/#b=${payload}`;
     try {
       await navigator.clipboard.writeText(url);
