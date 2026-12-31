@@ -5,9 +5,6 @@ import { getProvider, extractWithRepair } from "@/lib/provider";
 import { locateQuote } from "@/lib/validate";
 import type { ModelItem } from "@/lib/types";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 30;
 const hits = new Map<string, number[]>();
