@@ -1,0 +1,269 @@
+{
+  "generatedAt": "2026-12-31T09:40:36.849Z",
+  "app": "https://briefready-eta-ecru.vercel.app",
+  "mode": "model path: the deployed pipeline including the provider, the merge and the quote check",
+  "models": [
+    "gemma-4-26b-a4b-it"
+  ],
+  "cases": 10,
+  "hybridRuns": 10,
+  "localFallbacks": 0,
+  "confirmedPrecision": 1,
+  "confirmedRecall": 1,
+  "unclearRecall": 0.95,
+  "missingRecall": 0.93,
+  "questionCoverage": 0.86,
+  "blockedByValidator": 0,
+  "medianDurationMs": 684,
+  "results": [
+    {
+      "id": "organiser-example",
+      "note": "the request in the organiser's brief",
+      "mode": "hybrid",
+      "model": "gemma-4-26b-a4b-it",
+      "durationMs": 848,
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 0.67,
+      "blocked": 0,
+      "confirmedGot": [
+        "pages",
+        "integrations"
+      ],
+      "confirmedExpected": [
+        "pages",
+        "integrations"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "removed": []
+    },
+    {
+      "id": "hinglish",
+      "note": "romanised Hindi mixed with English",
+      "mode": "hybrid",
+      "model": "gemma-4-26b-a4b-it",
+      "durationMs": 719,
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 0.75,
+      "blocked": 0,
+      "confirmedGot": [
+        "pages"
+      ],
+      "confirmedExpected": [
+        "pages"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "removed": []
+    },
+    {
+      "id": "buried-in-thread",
+      "note": "a long message with the real ask in the middle",
+      "mode": "hybrid",
+      "model": "gemma-4-26b-a4b-it",
+      "durationMs": 684,
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 0.75,
+      "questionCoverage": 0.88,
+      "blocked": 0,
+      "confirmedGot": [
+        "features",
+        "integrations",
+        "deadline"
+      ],
+      "confirmedExpected": [
+        "integrations",
+        "features",
+        "deadline"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [
+        "budget"
+      ],
+      "removed": []
+    },
+    {
+      "id": "two-voices",
+      "note": "a pasted thread with the builder's reply inside",
+      "mode": "hybrid",
+      "model": "gemma-4-26b-a4b-it",
+      "durationMs": 484,
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 0.5,
+      "missingRecall": 1,
+      "questionCoverage": 0.89,
+      "blocked": 0,
+      "confirmedGot": [
+        "features",
+        "budget"
+      ],
+      "confirmedExpected": [
+        "features",
+        "budget"
+      ],
+      "unclearMissed": [
+        "around 30000"
+      ],
+      "missingMissed": [],
+      "removed": []
+    },
+    {
+      "id": "negation",
+      "note": "a stated absence is a requirement",
+      "mode": "hybrid",
+      "model": "gemma-4-26b-a4b-it",
+      "durationMs": 457,
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 1,
+      "blocked": 0,
+      "confirmedGot": [
+        "integrations",
+        "features",
+        "pages"
+      ],
+      "confirmedExpected": [
+        "integrations",
+        "features",
+        "pages"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "removed": []
+    },
+    {
+      "id": "negation-refusal",
+      "note": "payments refused and advance payments asked for in the same breath",
+      "mode": "hybrid",
+      "model": "gemma-4-26b-a4b-it",
+      "durationMs": 448,
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 0.9,
+      "blocked": 0,
+      "confirmedGot": [
+        "integrations"
+      ],
+      "confirmedExpected": [
+        "integrations"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "removed": []
+    },
+    {
+      "id": "fully-specified-clinic",
+      "note": "a complete brief with one refusal in the middle",
+      "mode": "hybrid",
+      "model": "gemma-4-26b-a4b-it",
+      "durationMs": 724,
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 1,
+      "blocked": 0,
+      "confirmedGot": [
+        "pages",
+        "features",
+        "integrations",
+        "budget",
+        "deadline",
+        "content"
+      ],
+      "confirmedExpected": [
+        "pages",
+        "features",
+        "integrations",
+        "budget",
+        "deadline",
+        "content"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "removed": []
+    },
+    {
+      "id": "menu-and-orders",
+      "note": "a restaurant that takes orders on chat",
+      "mode": "hybrid",
+      "model": "gemma-4-26b-a4b-it",
+      "durationMs": 492,
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 0.88,
+      "blocked": 0,
+      "confirmedGot": [
+        "features",
+        "integrations",
+        "content"
+      ],
+      "confirmedExpected": [
+        "features",
+        "integrations",
+        "content"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "removed": []
+    },
+    {
+      "id": "everything-vague",
+      "note": "admiration instead of requirements",
+      "mode": "hybrid",
+      "model": "gemma-4-26b-a4b-it",
+      "durationMs": 619,
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 0.5,
+      "questionCoverage": 0.77,
+      "blocked": 0,
+      "confirmedGot": [],
+      "confirmedExpected": [],
+      "unclearMissed": [],
+      "missingMissed": [
+        "features",
+        "content"
+      ],
+      "removed": []
+    },
+    {
+      "id": "spelling-variants",
+      "note": "British and American spellings",
+      "mode": "hybrid",
+      "model": "gemma-4-26b-a4b-it",
+      "durationMs": 724,
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 0.9,
+      "blocked": 0,
+      "confirmedGot": [
+        "features"
+      ],
+      "confirmedExpected": [
+        "features"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "removed": []
+    }
+  ]
+}

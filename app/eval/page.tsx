@@ -1,4 +1,5 @@
 import results from "@/eval/results.json";
+import hybrid from "@/eval/hybrid-results.json";
 
 export const metadata = { title: "BriefReady — evaluation" };
 
@@ -22,6 +23,15 @@ export default function EvalPage() {
       unclearRecall: number; missingRecall: number; questionCoverage: number;
       confirmedExpected: string[]; confirmedGot: string[]; unclearMissed: string[]; missingMissed: string[];
     }[];
+  };
+
+  const h = hybrid as unknown as {
+    generatedAt: string; app: string; mode: string; models: string[]; cases: number;
+    hybridRuns: number; localFallbacks: number; confirmedPrecision: number; confirmedRecall: number;
+    unclearRecall: number; missingRecall: number; questionCoverage: number; blockedByValidator: number;
+    medianDurationMs: number;
+    results: { id: string; note: string; mode: string; durationMs: number; confirmedPrecision: number;
+      confirmedRecall: number; unclearRecall: number; missingRecall: number; blocked: number; }[];
   };
 
   return (
@@ -71,6 +81,48 @@ export default function EvalPage() {
       <p className="small muted" style={{ marginTop: 16 }}>
         Blocked by the quote check across the set: {r.blockedByValidator}. In local mode nothing is fabricated, so this
         number is zero by construction; it moves only when a model is in the loop, which is the point of the check.
+      </p>
+
+      <h2 style={{ marginTop: 30 }}>The model path, measured separately</h2>
+      <p className="small muted">
+        {h.cases} of the cases above, sent to the deployed app so the provider, the merge and the quote check all run.
+        Model: {h.models.join(", ") || "none"}. {h.hybridRuns} ran with the model, {h.localFallbacks} fell back to the
+        rules alone. Generated {h.generatedAt.slice(0, 10)} against {h.app}.
+      </p>
+      <div className="card" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 16 }}>
+        <div>
+          <div className="small muted">Confirmed precision</div>
+          <div style={{ fontSize: 26, fontWeight: 600 }}>{pct(h.confirmedPrecision)}</div>
+        </div>
+        <div>
+          <div className="small muted">Confirmed recall</div>
+          <div style={{ fontSize: 26, fontWeight: 600 }}>{pct(h.confirmedRecall)}</div>
+        </div>
+        <div>
+          <div className="small muted">Unclear recall</div>
+          <div style={{ fontSize: 26, fontWeight: 600 }}>{pct(h.unclearRecall)}</div>
+        </div>
+        <div>
+          <div className="small muted">Missing-field recall</div>
+          <div style={{ fontSize: 26, fontWeight: 600 }}>{pct(h.missingRecall)}</div>
+        </div>
+        <div>
+          <div className="small muted">Question coverage</div>
+          <div style={{ fontSize: 26, fontWeight: 600 }}>{pct(h.questionCoverage)}</div>
+        </div>
+        <div>
+          <div className="small muted">Blocked by the quote check</div>
+          <div style={{ fontSize: 26, fontWeight: 600 }}>{h.blockedByValidator}</div>
+        </div>
+        <div>
+          <div className="small muted">Median response</div>
+          <div style={{ fontSize: 26, fontWeight: 600 }}>{h.medianDurationMs}ms</div>
+        </div>
+      </div>
+      <p className="small muted" style={{ marginTop: 10 }}>
+        The model path is weaker than the rules on unclear wording and missing fields, and that is published as it is.
+        The model adds paraphrase coverage; it does not replace the rules, and where its quote does not appear in the
+        request the line is rejected into the blocked panel rather than shown.
       </p>
 
       <h2 style={{ marginTop: 26 }}>Case by case</h2>
