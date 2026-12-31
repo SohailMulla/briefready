@@ -57,7 +57,7 @@ Environment: `ADAPTION_API_KEY` (optional), `ADAPTION_MODEL` (optional, defaults
 - An editable brief. Anything you type into an open field is marked "you added this" and never prints as a client requirement.
 - Prioritised questions with a one-click copy as a plain message.
 - An assumption ledger: client said, you added, still open, plus the blocked-items panel.
-- Share link (the brief travels in the URL fragment, nothing stored) and a print view.
+- Share link (the brief travels in the URL fragment, nothing stored) and a print view for a client-facing copy.
 
 ## Privacy
 

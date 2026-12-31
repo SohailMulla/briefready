@@ -18,7 +18,7 @@ This file exists so that the submission form's "features completed" list and its
 - Conflict detection: deadline versus scope, content after launch, direct contradiction.
 - Blocked-items panel: every item the quote check rejected, with its reason.
 - Share link that carries the brief in the URL fragment.
-- Print view with a one-page stylesheet.
+- Print view for a client-facing copy: two pages for a full review, with the internal panels (gap checklist, vague wording, ledger, blocked items) excluded.
 - Redaction of emails and phone numbers, on by default.
 - Local mode with no key, with a visible banner and the reason.
 - Rate limiting and an 8,000-character cap.

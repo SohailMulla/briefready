@@ -66,7 +66,7 @@
   <tr><td>Questions</td><td>Five by default, ordered by how much work each answer unblocks, copyable as one plain message.</td></tr>
   <tr><td>Assumption ledger</td><td>Three counts: client said, you added, still open. Plus conflicts where the request contradicts itself.</td></tr>
   <tr><td>Blocked items</td><td>Every item the quote check rejected, with its reason. This is the visible record of the model's failures.</td></tr>
-  <tr><td>Share and print</td><td>The whole brief travels in the URL fragment, so a colleague opens it with no account and nothing is stored. A print stylesheet makes a one-page client-facing copy.</td></tr>
+  <tr><td>Share and print</td><td>The whole brief travels in the URL fragment, so a colleague opens it with no account and nothing is stored. A print stylesheet turns it into a client-facing copy, with the internal panels left out.</td></tr>
   <tr><td>Local mode</td><td>No API key, no model: the rules engine alone, with a banner that says so.</td></tr>
   <tr><td>Redaction</td><td>On by default. Emails and phone numbers are masked in the browser before anything leaves it.</td></tr>
 </table>
@@ -95,7 +95,7 @@
   <tr><th style="width:28%">Improvement</th><th>What shipped</th></tr>
   <tr><td>Assumption ledger with conflict detection</td><td>Every line tagged client said, you added, or still open, with counts, plus three structural conflict rules: deadline against scope, content arriving after launch, and direct contradiction. A fourth, budget against scope, is deliberately not built because it needs pricing knowledge the tool does not have.</td></tr>
   <tr><td>Evaluation set with published accuracy</td><td>25 labelled cases, a runner that writes results.json, and a page that renders it. Rerunnable with <code>npm run eval</code>.</td></tr>
-  <tr><td>Shareable brief and print view</td><td>Brief encoded in the URL fragment, nothing stored, plus a one-page print stylesheet.</td></tr>
+  <tr><td>Shareable brief and print view</td><td>Brief encoded in the URL fragment, nothing stored, plus a print view that drops the internal panels.</td></tr>
 </table>
 
 <h2 class="pagebreak">06 Evidence</h2>
