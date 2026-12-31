@@ -98,7 +98,7 @@ Round 1 planned a separate Round 3 for the last three. The organiser made Round 
 
 A two minute walkthrough: paste a request, read the three states, copy the message, check the client's reply.
 
-**Demo video:** [Watch the walkthrough](https://drive.google.com/file/d/1hvWGBOkEx37nbav6hN-0UL7gbnYr5U1h/view?usp=sharing)
+**Demo video:** [Watch the walkthrough](https://drive.google.com/file/d/1FXqUN5zFfekLGS1rDfwaDZBFKsVsb9a0/view?usp=sharing)
 (1 min 52 s, narrated, captions burned in, no sign-in).
 
 The app itself is the demo too. Paste the sample request and it runs end to end with no account and no setup.
