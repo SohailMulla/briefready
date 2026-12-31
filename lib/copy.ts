@@ -28,7 +28,14 @@ function contentWords(value: string): Set<string> {
 
 /** The facts the client stated, said the way a person would say them back. */
 export function statedFacts(review: Review): { site: string[]; commercial: string[] } {
-  const confirmed = review.items.filter((i) => i.state === "confirmed");
+  const contested = new Set<string>();
+  for (const neg of review.items.filter((i) => i.state === "confirmed" && /^no /i.test(i.label))) {
+    const stem = neg.label.toLowerCase().replace(/^no /, "").split(/\s+/).filter((w) => w.length > 3);
+    if (review.items.some((i) => i.state === "confirmed" && i.field === neg.field && !/^no /i.test(i.label) && stem.some((w) => i.label.toLowerCase().includes(w)))) {
+      contested.add(neg.field);
+    }
+  }
+  const confirmed = review.items.filter((i) => i.state === "confirmed" && !contested.has(i.field));
   const first = (field: string) => confirmed.find((i) => i.field === field);
   const site: string[] = [];
   const commercial: string[] = [];

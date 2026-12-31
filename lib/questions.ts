@@ -69,6 +69,17 @@ export function buildQuestions(items: Item[], gaps: Gap[], vague: VagueTerm[], c
     });
   }
 
+  const negated = items.filter((i) => i.state === "confirmed" && /^no /i.test(i.label));
+  for (const neg of negated) {
+    const pos = items.find((i) => i.state === "confirmed" && i.field === neg.field && !/^no /i.test(i.label) &&
+      neg.label.toLowerCase().replace(/^no /, "").split(/\s+/).filter((w) => w.length > 3).some((w) => i.label.toLowerCase().includes(w)));
+    if (!pos) continue;
+    const text = `The request asks for ${pos.label.toLowerCase()} and also rules it out. Which is it?`;
+    if (seen.has(key(text))) continue;
+    seen.add(key(text));
+    out.push({ id: `q-conflict-${neg.field}`, text, priority: 100, unblocks: UNBLOCKS[neg.field], sourceItemIds: [pos.id, neg.id] });
+  }
+
   out.sort((a, b) => b.priority - a.priority || BASE_ORDER.indexOf(fieldOf(a)) - BASE_ORDER.indexOf(fieldOf(b)));
   return out;
 }
