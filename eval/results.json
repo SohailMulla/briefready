@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-31T08:32:40.988Z",
+  "generatedAt": "2026-12-31T08:42:01.901Z",
   "mode": "deterministic rules only (no model call)",
-  "cases": 31,
+  "cases": 34,
   "confirmedPrecision": 0.99,
   "confirmedRecall": 1,
   "unclearRecall": 1,
@@ -617,6 +617,70 @@
       "questionCoverage": 1,
       "confirmedGot": [],
       "confirmedExpected": [],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "blocked": 0
+    },
+    {
+      "id": "negation-refusal",
+      "note": "payments refused and advance payments asked for in the same breath",
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 1,
+      "confirmedGot": [
+        "integrations"
+      ],
+      "confirmedExpected": [
+        "integrations"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "blocked": 0
+    },
+    {
+      "id": "fully-specified-clinic",
+      "note": "a complete brief with one refusal in the middle",
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 1,
+      "confirmedGot": [
+        "pages",
+        "content",
+        "deadline",
+        "budget",
+        "features",
+        "integrations"
+      ],
+      "confirmedExpected": [
+        "pages",
+        "features",
+        "integrations",
+        "budget",
+        "deadline",
+        "content"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "blocked": 0
+    },
+    {
+      "id": "hinglish-order",
+      "note": "ordering asked for in Hinglish",
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 1,
+      "confirmedGot": [
+        "features"
+      ],
+      "confirmedExpected": [
+        "features"
+      ],
       "unclearMissed": [],
       "missingMissed": [],
       "blocked": 0

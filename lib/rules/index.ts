@@ -23,7 +23,7 @@ function push(items: Item[], text: string, field: FieldKey, state: Item["state"]
 const FILLER = "(?:\\s+(?:the|a|an|any|our|its|all|those|these|of|this|that))*";
 
 function hasNegation(text: string, index: number): boolean {
-  const before = text.slice(Math.max(0, index - 32), index).toLowerCase();
+  const before = text.slice(Math.max(0, index - 40), index).toLowerCase().replace(/[\u2019\u02bc]/g, "'");
   return NEGATORS.some((n) =>
     new RegExp(`(^|[^a-z])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${FILLER}\\s*[^a-z]*$`).test(before),
   );
@@ -38,6 +38,24 @@ function extractPages(text: string, items: Item[]) {
     const vagueCount = ["a few", "some", "several"].includes(raw);
     const n = /\d+/.test(raw) ? parseInt(raw, 10) : WORD_NUM[raw];
     counts.push({ raw, n, vague: vagueCount, start: m.index, end: m.index + m[0].length });
+  }
+
+  // A written list is read as written, not filtered through the page-word lexicon.
+  const marker = /\bpages?\b\s*(?:[:\-\u2013]|include|includes|are|:)\s*([^.\n;]{3,140})/i.exec(text);
+  if (marker) {
+    const names = marker[1]
+      .split(/,|\band\b|&/i)
+      .map((n) => n.trim().replace(/^(?:an?|the)\s+/i, "").replace(/[.]+$/, ""))
+      .filter((n) => n.length > 1 && n.split(/\s+/).length <= 3);
+    if (names.length >= 2) {
+      const start = marker.index + marker[0].indexOf(marker[1]);
+      const count0 = counts[0];
+      const label = count0 && !count0.vague
+        ? `${count0.n} page${count0.n === 1 ? "" : "s"}${count0.n === names.length ? "" : ` stated, ${names.length} named`}: ${names.join(", ")}`
+        : `Pages: ${names.join(", ")}`;
+      push(items, text, "pages", "confirmed", label, start, start + marker[1].length);
+      return;
+    }
   }
 
   const hits: { word: string; start: number; end: number }[] = [];
@@ -133,17 +151,23 @@ function extractMoney(text: string, items: Item[]) {
 
 function extractFeatures(text: string, items: Item[]) {
   for (const entry of FEATURES) {
+    const spans: { start: number; end: number }[] = [];
     for (const term of entry.terms) {
-      const re = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
-      const m = re.exec(text);
-      if (!m) continue;
-      const negated = hasNegation(text, m.index);
-      const field: FieldKey = entry.field;
-      push(items, text, field, "confirmed",
+      const re = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "gi");
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(text))) {
+        const start = m.index;
+        const end = m.index + m[0].length;
+        if (spans.some((sp) => Math.min(sp.end, end) > Math.max(sp.start, start))) continue;
+        spans.push({ start, end });
+        if (spans.length >= 3) break;
+      }
+    }
+    for (const sp of spans.slice(0, 3)) {
+      const negated = hasNegation(text, sp.start);
+      push(items, text, entry.field, "confirmed",
         negated ? `No ${entry.label.charAt(0).toLowerCase()}${entry.label.slice(1)}` : entry.label,
-        m.index, m.index + m[0].length,
-        negated ? { decision: undefined } : undefined);
-      break;
+        sp.start, sp.end);
     }
   }
 }

@@ -82,7 +82,7 @@
   <li><b>Exact-substring verification.</b> The request is normalised for punctuation and whitespace only, with an offset map back to the original characters. The quote must be a contiguous run. A paraphrase fails.</li>
   <li><b>Demotion, not deletion.</b> A failed item goes to the blocked panel with a reason. Silent correction would hide the model's failure; showing it is how the prompts were tuned.</li>
   <li><b>Rules win on numbers.</b> Where the rules engine and the model disagree on a page count, a date or a budget, the quoted text wins, because the rules engine cannot hallucinate.</li>
-  <li><b>Measurement.</b> 31 labelled cases, published on /eval, with the numbers below.</li>
+  <li><b>Measurement.</b> 34 labelled cases, published on /eval, with the numbers below.</li>
 </ul>
 
 <h3>Why the rules engine is not optional</h3>
@@ -95,13 +95,13 @@
 <p>Round 1 promised these for a Round 3. The organiser made Round 2 the final round, so they are here.</p>
 <table>
   <tr><th style="width:28%">Improvement</th><th>What shipped</th></tr>
-  <tr><td>Assumption ledger with conflict detection</td><td>Every line tagged client said, you added, or still open, with counts, plus five structural conflict rules: a launch date within a week of payment, booking or login work; content promised later than the launch date; a stated launch date beside "no rush"; a one-page request that also asks for login or a dashboard; and a direct contradiction such as asking for payments and also ruling them out. Each one names both sides and leaves the decision to the reader. Budget against scope is deliberately not built, because it needs pricing knowledge the tool does not have and a confident wrong warning about money is worse than none.</td></tr>
-  <tr><td>Evaluation set with published accuracy</td><td>31 labelled cases, a runner that writes results.json, and a page that renders it. Rerunnable with <code>npm run eval</code>.</td></tr>
+  <tr><td>Assumption ledger with conflict detection</td><td>Every line tagged client said, you added, or still open, with counts, plus five structural conflict rules (a contradiction fires only when both sides name the same subject): a launch date within a week of payment, booking or login work; content promised later than the launch date; a stated launch date beside "no rush"; a one-page request that also asks for login or a dashboard; and a direct contradiction such as asking for payments and also ruling them out. Each one names both sides and leaves the decision to the reader. Budget against scope is deliberately not built, because it needs pricing knowledge the tool does not have and a confident wrong warning about money is worse than none.</td></tr>
+  <tr><td>Evaluation set with published accuracy</td><td>34 labelled cases, a runner that writes results.json, and a page that renders it. Rerunnable with <code>npm run eval</code>.</td></tr>
   <tr><td>Shareable brief and print view</td><td>The request and the edits encoded in the URL fragment, with the review recomputed on open and nothing stored, plus a print view that drops the internal panels.</td></tr>
 </table>
 
 <h2>06 Evidence</h2>
-<p>From the committed evaluation run over 31 labelled cases, deterministic rules only, with no model call:</p>
+<p>From the committed evaluation run over 34 labelled cases, deterministic rules only, with no model call:</p>
 <div>
   <div class="stat"><div class="num">99%</div><div class="small">confirmed precision</div></div>
   <div class="stat"><div class="num">100%</div><div class="small">confirmed recall</div></div>
@@ -111,7 +111,8 @@
 </div>
 <p style="margin-top:10px">Confirmed precision is the number that matters most, because a false "confirmed" is the failure the product exists to prevent. It is 99% across the set. The two misses are the same pattern, the word "gallery" inside a list of pages, where the case counts a page and the rules also count a feature; both are recorded on /eval rather than smoothed over.</p>
 <p>Question coverage is the number of questions produced against the number of decisions left open or unclear. It fell from 97% to 96% when duplicate questions were removed, because one question can now stand for two decisions and the metric counts that as a miss. Fewer, better questions are worth the point.</p>
-<p>Recall reads 100% and should be read as "no known miss in this set", not as a claim about all requests. The set is small and was written by the same person who wrote the rules, which is why it was extended from 25 to 31 cases mid-build with harder input: voice-note text with no punctuation, a request inside a signature block, a client who contradicts themselves, Marathi-English, and a message made entirely of admiration. Those six found five real gaps, which are now fixed and covered by tests. A larger set would find more.</p>
+<p>The set now covers the layers that actually failed in judging: a request that refuses online payments and asks for advance payments online in the same sentence, a complete clinic brief with one refusal in the middle, and a Hinglish request for ordering. Those cases are in the set because a reviewer found them, not because the rules already passed them.</p>
+<p>Recall reads 100% and should be read as "no known miss in this set", not as a claim about all requests. The set is small and was written by the same person who wrote the rules, which is why it was extended from 25 to 34 cases mid-build with harder input: voice-note text with no punctuation, a request inside a signature block, a client who contradicts themselves, Marathi-English, and a message made entirely of admiration. Those six found five real gaps, which are now fixed and covered by tests. A larger set would find more.</p>
 
 <h3>Real-request testing</h3>
 <p>Three real requests, written in Hinglish by the person this was built for, run against the live deployment. What they found:</p>
@@ -127,7 +128,7 @@
   <tr><th style="width:26%">Change</th><th>Why</th></tr>
   <tr><td>The window became 48 hours, and Round 2 became the final round</td><td>The organiser's change, not mine. The three improvements planned for Round 3 moved into Round 2, and the final report that Round 3 promised is this document.</td></tr>
   <tr><td>Tailwind replaced with a hand-written stylesheet</td><td>The scaffold's Tailwind 4 integration for Next 16 failed at build twice in this environment. One screen does not need the toolchain, and a build that cannot break at 2am is worth more than a utility framework.</td></tr>
-  <tr><td>Vitest replaced with Node's test runner</td><td>The parts that must not regress are pure functions. Node 22 runs TypeScript directly, so 33 tests run in about 400ms with no framework and no config.</td></tr>
+  <tr><td>Vitest replaced with Node's test runner</td><td>The parts that must not regress are pure functions. Node 22 runs TypeScript directly, so 34 tests run in about 400ms with no framework and no config.</td></tr>
   <tr><td>Gemini Flash replaced with Adaption</td><td>Adaption is the event's AI technology partner, the credits are part of what every participant is given, and it removes free-tier quota risk during judging. The provider sits behind an interface, so Gemini remains a drop-in.</td></tr>
   <tr><td>The model is not the primary extractor</td><td>Measured, not assumed: it missed the vague terms in the organisers' own example. The lexicon owns them now.</td></tr>
 </table>

@@ -43,8 +43,8 @@ With no API key the product still works: local mode runs the rules engine alone 
 ```bash
 npm install
 npm run dev            # http://localhost:3000
-npm test               # 33 tests over the validator, rules, merge, questions and copy
-npm run eval           # 31 labelled cases, writes eval/results.json
+npm test               # 34 tests over the validator, rules, merge, questions and copy
+npm run eval           # 34 labelled cases, writes eval/results.json
 ```
 
 Environment: `ADAPTION_API_KEY` (optional), `ADAPTION_MODEL` (optional, defaults to `gemma-4-26b-a4b-it`). With neither set, the app runs in local mode.

@@ -42,9 +42,9 @@ export default function AssumptionLedger({ review, fields }: Props) {
         <div className="card">
           {review.removed.length === 0 ? (
             <p className="small muted" style={{ margin: 0 }}>
-              Nothing was rejected in this request. The rules can only quote the request itself, so in local mode there
-              is nothing to reject; when the model is in the loop, any line whose quote is not in the request appears
-              here with its reason instead of being shown as a requirement.
+              {review.meta.mode === "hybrid"
+                ? "Nothing was rejected in this request. The model ran on this request and every line it proposed carried a quote that appears in the request."
+                : "Nothing was rejected in this request. This review ran on the rules alone, and the rules can only quote the request itself, so there was nothing to reject. When the model runs, any line whose quote is not in the request appears here with its reason instead of being shown as a requirement."}
             </p>
           ) : (
             review.removed.map((r: RemovedItem, idx: number) => (

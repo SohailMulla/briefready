@@ -64,7 +64,7 @@ export interface Question {
 
 export interface RemovedItem {
   label: string;
-  reason: "quote_not_found" | "schema_invalid" | "duplicate" | "empty";
+  reason: "quote_not_found" | "schema_invalid" | "duplicate" | "empty" | "polarity_conflict";
   quote?: string;
 }
 

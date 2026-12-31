@@ -77,6 +77,7 @@ export const FEATURES: FeatureEntry[] = [
   { terms: ["blog", "articles", "news section", "updates page"], label: "Blog", field: "features" },
   { terms: ["payment gateway", "online payment", "online payments", "accept payments", "checkout", "razorpay", "stripe", "paytm", "upi", "payments"], label: "Online payments", field: "integrations" },
   { terms: ["order on whatsapp", "whatsapp order", "whatsapp orders", "order by whatsapp", "order on wa", "whatsapp pe order"], label: "Orders over WhatsApp", field: "integrations" },
+  { terms: ["order ka option", "order ka", "order karna", "order lena", "online order", "online orders", "take orders", "accept orders", "ordering", "orders"], label: "Online orders", field: "features" },
   { terms: ["booking", "appointment", "appointments", "schedule a slot", "reservation", "reservations"], label: "Booking", field: "features" },
   { terms: ["login", "log in", "sign up", "signup", "user accounts", "members area", "dashboard"], label: "Accounts and login", field: "features" },
   { terms: ["products", "product catalogue", "catalogue", "catalog", "menu", "price list", "inventory", "stock"], label: "Product catalogue", field: "features" },
@@ -106,4 +107,9 @@ export const GAP_FIELDS: { field: FieldKey; label: string; question: string }[] 
 ];
 
 /** Words that flip a stated feature into a stated absence. */
-export const NEGATORS = ["no", "not", "without", "don't need", "dont need", "do not need", "skip", "remove", "drop", "exclude", "no longer", "nahi", "nako", "not required", "no need"];
+export const NEGATORS = [
+  "no", "not", "without", "skip", "remove", "drop", "exclude", "no longer", "nahi", "nako",
+  "don't need", "dont need", "do not need", "not required", "no need",
+  "don't want", "dont want", "do not want", "dont want any", "don't want any",
+  "not interested", "not looking for", "won't need", "wont need", "can't have", "cant have",
+];

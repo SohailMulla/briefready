@@ -22,7 +22,7 @@ This file exists so that the submission form's "features completed" list and its
 - Redaction of emails and phone numbers, on by default.
 - Local mode with no key, with a visible banner and the reason.
 - Rate limiting and an 8,000-character cap.
-- Published evaluation at /eval, generated from 31 labelled cases.
+- Published evaluation at /eval, generated from 34 labelled cases.
 
 ## Partial
 

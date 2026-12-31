@@ -57,6 +57,7 @@ export function statedFacts(review: Review): { site: string[]; commercial: strin
       joinList(
         features.map((label) => {
           const text = lower(label);
+          if (/^no /.test(text)) return text;
           return `${/^[aeiou]/.test(text) ? "an" : "a"} ${text}`;
         }),
       ),
@@ -99,7 +100,19 @@ export function statedFacts(review: Review): { site: string[]; commercial: strin
     commercial.push(/already/i.test(hosting.quote ?? "") ? "the domain and hosting already in place" : "the domain and hosting");
   }
 
-  return { site, commercial };
+  return { site: dedupeClauses(site), commercial: dedupeClauses(commercial) };
+}
+
+function dedupeClauses(list: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const clause of list) {
+    const k = clause.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(clause);
+  }
+  return out;
 }
 
 export function questionsMessage(review: Review, limit = 5): string {

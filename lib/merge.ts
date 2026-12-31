@@ -35,8 +35,15 @@ export function mergeItems(
     const sameField = items.filter((i) => i.field === candidate.field);
     const clash = sameField.find((i) => overlaps(i.span, span));
     if (clash) {
-      // Same phrase, same field: keep the rules item, it cannot have invented anything.
-      if (clash.source === "rules") continue;
+      // Same phrase, same field. The rules item normally wins because it cannot invent
+      // anything, but not when the two disagree about whether the thing is wanted.
+      if (clash.source === "rules") {
+        const rulesSaysNo = /^no\b/i.test(clash.label);
+        const modelSaysNo = /^no\b/i.test(candidate.label);
+        if (rulesSaysNo === modelSaysNo) continue;
+        items.splice(items.indexOf(clash), 1);
+        removed.push({ label: clash.label, reason: "polarity_conflict", quote: clash.quote });
+      }
     }
     if (NUMERIC_FIELDS.has(candidate.field) && sameField.some((i) => i.source === "rules" && i.state === "confirmed")) {
       // The rules engine already has a quoted number or date for this field.

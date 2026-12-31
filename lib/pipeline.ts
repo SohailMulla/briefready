@@ -53,9 +53,25 @@ function detectConflicts(text: string, items: Item[]): Conflict[] {
     list.push(i);
     byField.set(i.field, list);
   }
+  const stem = (label: string) =>
+    new Set(
+      label
+        .toLowerCase()
+        .replace(/^no /, "")
+        .replace(/[^a-z0-9 ]/g, " ")
+        .split(/\s+/)
+        .filter((w) => w.length > 3),
+    );
   for (const [, list] of byField) {
-    const positive = list.find((i) => !/^no /i.test(i.label));
     const negative = list.find((i) => /^no /i.test(i.label));
+    const positive = negative
+      ? list.find((i) => {
+          if (/^no /i.test(i.label)) return false;
+          const a = stem(i.label);
+          const b = stem(negative.label);
+          return [...b].some((w) => a.has(w));
+        })
+      : undefined;
     if (positive && negative) {
       out.push({
         kind: "contradiction",

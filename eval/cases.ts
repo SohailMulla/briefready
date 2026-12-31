@@ -256,4 +256,28 @@ export const CASES: EvalCase[] = [
     unclearTerms: ["world class", "like apple.com", "money is not an issue"],
     missingFields: ["pages", "features", "deadline", "content"],
   },
+  {
+    id: "negation-refusal",
+    note: "payments refused and advance payments asked for in the same breath",
+    text: "I dont want any online payments at all, but I need to collect advance payments from customers online.",
+    confirmedFields: ["integrations"],
+    unclearTerms: [],
+    missingFields: ["pages", "deadline", "budget", "content"],
+  },
+  {
+    id: "fully-specified-clinic",
+    note: "a complete brief with one refusal in the middle",
+    text: "We need a dental clinic site with 5 pages: home, about, gallery, contact, booking. No online payments, we take cash at the desk. Budget 40000, live by 20 March, photos ready.",
+    confirmedFields: ["pages", "features", "integrations", "budget", "deadline", "content"],
+    unclearTerms: [],
+    missingFields: ["revisions", "payment", "hosting_domain", "definition_of_done"],
+  },
+  {
+    id: "hinglish-order",
+    note: "ordering asked for in Hinglish",
+    text: "Menu aur order ka option hona chahiye.",
+    confirmedFields: ["features"],
+    unclearTerms: [],
+    missingFields: ["pages", "deadline", "budget", "content", "integrations"],
+  },
 ];
