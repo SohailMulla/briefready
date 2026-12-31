@@ -38,13 +38,16 @@ function extractPages(text: string, items: Item[]) {
       vagueCount ? { decision: "how many pages, and which ones" } : undefined);
   }
 
-  const found = PAGE_WORDS.filter((w) => new RegExp(`\\b${w}\\b`, "i").test(text));
-  if (found.length >= 2) {
-    const first = text.search(new RegExp(`\\b${found[0]}\\b`, "i"));
-    const sentenceStart = Math.max(0, text.lastIndexOf(".", first) + 1);
-    const sentenceEnd = text.indexOf(".", first);
-    const end = sentenceEnd === -1 ? Math.min(text.length, first + 120) : sentenceEnd;
-    push(items, text, "pages", "confirmed", `Named pages: ${found.slice(0, 8).join(", ")}`, sentenceStart, end);
+  const hits: { word: string; start: number; end: number }[] = [];
+  for (const w of PAGE_WORDS) {
+    const m = new RegExp(`\\b${w}\\b`, "i").exec(text);
+    if (m) hits.push({ word: w, start: m.index, end: m.index + m[0].length });
+  }
+  hits.sort((a, b) => a.start - b.start);
+  if (hits.length >= 2) {
+    push(items, text, "pages", "confirmed",
+      `Named pages: ${hits.slice(0, 8).map((h) => h.word).join(", ")}`,
+      hits[0].start, hits[hits.length - 1].end);
   }
 }
 

@@ -29,7 +29,7 @@ export default function BriefEditor({ gaps, fields, onChange }: Props) {
               <div>
                 <input
                   value={value}
-                  placeholder={g.state === "answered" ? "Answered in the request" : "To be confirmed"}
+                  placeholder={g.state === "answered" ? "Answered in the request" : g.state === "unclear" ? "Unclear in the request, needs an answer" : "To be confirmed"}
                   onChange={(e) => onChange(g.field, e.target.value)}
                 />
               </div>
