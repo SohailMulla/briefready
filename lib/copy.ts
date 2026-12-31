@@ -5,8 +5,20 @@ export const SAMPLE = `Hi, we need a modern website for our shop quickly. Home p
 export function questionsMessage(review: Review, limit = 5): string {
   const qs = review.questions.slice(0, limit).map((q) => q.text);
   if (qs.length === 0) return "Thanks, I have everything I need to start. I will send the brief today.";
-  const lines = qs.map((q, i) => `${i + 1}. ${q}`);
-  return ["Thanks for the details. Before I quote, I need to check a few things:", "", ...lines, "", "Once I have these I will send the brief and the timeline."].join("\n");
+  const seenFields = new Set<string>();
+  const confirmed = review.items
+    .filter((i) => i.state === "confirmed" && !seenFields.has(i.field) && Boolean(seenFields.add(i.field)))
+    .map((i) => i.label.replace(/:\s*/g, " "))
+    .map((i) => (i === i.toUpperCase() ? i : i.charAt(0).toLowerCase() + i.slice(1)))
+    .slice(0, 3);
+  const out: string[] = ["Hi, thanks for the details."];
+  if (confirmed.length > 0) out.push("", `What I have so far: ${confirmed.join(", ")}.`);
+  const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
+  const lead = qs.length === 1 ? "One thing before I can price it:" : `${WORDS[qs.length] ?? qs.length} things before I can price it:`;
+  out.push("", lead, "");
+  for (const q of qs) out.push(`- ${q}`);
+  out.push("", "Once I have these I will send a written brief with the scope, the price and a date.");
+  return out.join("\n");
 }
 
 export function briefMarkdown(review: Review, fields: Record<string, string>): string {

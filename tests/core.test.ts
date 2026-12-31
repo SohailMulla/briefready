@@ -114,8 +114,21 @@ test("deadline and content questions come before budget", () => {
 test("the copied message carries the top questions and no markdown", () => {
   const review = buildReview(SAMPLE, null, { mode: "local", startedAt: Date.now(), repairAttempted: false });
   const message = questionsMessage(review);
-  assert.match(message, /1\. /);
+  assert.match(message, /^- /m);
+  assert.match(message, /^Hi, thanks for the details\.$/m);
+  assert.match(message, /What I have so far: /);
   assert.equal(message.includes("##"), false);
+});
+
+test("a request with nothing left to ask still produces a sendable message", () => {
+  const full = buildReview(
+    "We need a 5 page site by 20 March. Pages: home, about, services, gallery, contact. I will send all text and photos by 1 March. Budget is 60000. Two rounds of revisions. 50% advance. Domain and hosting with us.",
+    null,
+    { mode: "local", startedAt: Date.now(), repairAttempted: false },
+  );
+  const message = questionsMessage(full);
+  assert.ok(message.length > 0);
+  assert.equal(message.includes("undefined"), false);
 });
 
 test("the markdown brief never prints a builder value as a client requirement", () => {
@@ -130,4 +143,72 @@ test("an empty input is rejected by the schema", async () => {
   const { ReviewRequest } = await import("../lib/schema.ts");
   const parsed = ReviewRequest.safeParse({ text: "" });
   assert.equal(parsed.success, false);
+});
+
+test("a bare figure counts as budget only when the sentence calls it the budget", () => {
+  const stated = runRules("We need it in 3 weeks. Budget is 60000.").items.filter((i) => i.field === "budget");
+  assert.equal(stated.length, 1);
+  assert.equal(stated[0].state, "confirmed");
+  const unanchored = runRules("We need it in 3 weeks, 60000 people visit the shop.").items.filter((i) => i.field === "budget");
+  assert.equal(unanchored.length, 0);
+});
+
+test("a payment word alone confirms the integration", () => {
+  const items = runRules("An online store with payments and a booking page.").items;
+  assert.ok(items.some((i) => i.field === "integrations" && i.state === "confirmed"));
+});
+
+test("one named page is enough to answer the page question", () => {
+  const items = runRules("We do not need online payments. Just a catalogue and a contact page.").items;
+  const pages = items.filter((i) => i.field === "pages");
+  assert.equal(pages.length, 1);
+  assert.equal(pages[0].state, "confirmed");
+});
+
+test("a removal reads as a stated absence", () => {
+  const items = runRules("Same as the last site but remove the payments and add a blog.").items;
+  const payments = items.find((i) => i.field === "integrations");
+  assert.ok(payments);
+  assert.match(payments!.label, /^No /);
+});
+
+test("content with a date is settled, content promised later is not", () => {
+  const dated = runRules("I will send all text and photos by 1 March.").items.find((i) => i.field === "content");
+  assert.equal(dated?.state, "confirmed");
+  const deferred = runRules("I will send photos later.").items.find((i) => i.field === "content");
+  assert.equal(deferred?.state, "unclear");
+});
+
+test("content that already exists is settled", () => {
+  const ready = runRules("Restaurant site with the menu and order on WhatsApp. Photos are ready.").items.find((i) => i.field === "content");
+  assert.equal(ready?.state, "confirmed");
+  const bare = runRules("Menu site, photos ready, need it soon.").items.find((i) => i.field === "content");
+  assert.equal(bare?.state, "confirmed");
+});
+
+test("a festival name is a deadline gap, not a date", () => {
+  const items = runRules("We need it before Diwali, with a gallery and contact form.").items;
+  const deadline = items.find((i) => i.field === "deadline");
+  assert.ok(deadline);
+  assert.equal(deadline!.state, "unclear");
+});
+
+test("a reference site and a hedged figure are flagged as gaps", () => {
+  const ref = runRules("I want something like zara.com but for sarees.").vagueTerms;
+  assert.ok(ref.some((v) => v.term === "like zara.com"));
+  const hedged = runRules("Client: around 30000, and we want it in two weeks.").vagueTerms;
+  assert.ok(hedged.some((v) => v.term.startsWith("around 30000")));
+});
+
+test("a content date is not read as the launch date", () => {
+  const items = runRules("Pages: home, about. I will send all text and photos by 1 March. Launch 20 March.").items;
+  const deadlines = items.filter((i) => i.field === "deadline").map((i) => i.label);
+  assert.equal(deadlines.length, 1);
+  assert.match(deadlines[0], /20 March/);
+});
+
+test("the word about on its own is not a hedged budget", () => {
+  const vague = runRules("Pages: home, about, services, gallery, contact.").vagueTerms.map((v) => v.term);
+  assert.equal(vague.includes("about"), false);
+  assert.equal(vague.length, 0);
 });

@@ -1,6 +1,6 @@
 # Testing notes
 
-Two kinds of testing: the labelled evaluation set (25 cases, numbers on `/eval`), and real requests from the person this tool was built for. This file records the second kind, including what went wrong.
+Two kinds of testing: the labelled evaluation set (31 cases, numbers on `/eval`), and real requests from the person this tool was built for. This file records the second kind, including what went wrong.
 
 Method: each request below is a real message the user sent, in his own words, on the day noted. They were run against the deployed app on 31 December 2026 in full mode (rules plus model), and the outputs compared with what a careful builder would need. Names and numbers are not present in these three, so nothing was redacted.
 

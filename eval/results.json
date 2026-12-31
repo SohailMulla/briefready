@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-31T06:45:11.195Z",
+  "generatedAt": "2026-12-31T08:11:10.564Z",
   "mode": "deterministic rules only (no model call)",
-  "cases": 25,
+  "cases": 31,
   "confirmedPrecision": 0.99,
-  "confirmedRecall": 0.85,
-  "unclearRecall": 0.91,
-  "missingRecall": 1,
-  "questionCoverage": 0.98,
+  "confirmedRecall": 1,
+  "unclearRecall": 1,
+  "missingRecall": 0.99,
+  "questionCoverage": 0.97,
   "blockedByValidator": 0,
   "results": [
     {
@@ -46,14 +46,16 @@
     {
       "id": "fully-specified",
       "note": "nothing left to ask",
-      "confirmedPrecision": 0.83,
-      "confirmedRecall": 0.71,
+      "confirmedPrecision": 0.88,
+      "confirmedRecall": 1,
       "unclearRecall": 1,
       "missingRecall": 1,
-      "questionCoverage": 0.8,
+      "questionCoverage": 1,
       "confirmedGot": [
         "pages",
+        "content",
         "deadline",
+        "budget",
         "features",
         "hosting_domain",
         "revisions",
@@ -94,12 +96,13 @@
       "id": "buried-in-thread",
       "note": "a long message with the real ask in the middle",
       "confirmedPrecision": 1,
-      "confirmedRecall": 0.67,
+      "confirmedRecall": 1,
       "unclearRecall": 1,
       "missingRecall": 1,
       "questionCoverage": 1,
       "confirmedGot": [
         "deadline",
+        "integrations",
         "features"
       ],
       "confirmedExpected": [
@@ -115,12 +118,13 @@
       "id": "budget-and-date-no-scope",
       "note": "money and a date, nothing else",
       "confirmedPrecision": 1,
-      "confirmedRecall": 0.5,
+      "confirmedRecall": 1,
       "unclearRecall": 1,
       "missingRecall": 1,
       "questionCoverage": 1,
       "confirmedGot": [
-        "deadline"
+        "deadline",
+        "budget"
       ],
       "confirmedExpected": [
         "budget",
@@ -135,14 +139,12 @@
       "note": "a comparison instead of a description",
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
-      "unclearRecall": 0.67,
+      "unclearRecall": 1,
       "missingRecall": 1,
       "questionCoverage": 1,
       "confirmedGot": [],
       "confirmedExpected": [],
-      "unclearMissed": [
-        "like zara.com"
-      ],
+      "unclearMissed": [],
       "missingMissed": [],
       "blocked": 0
     },
@@ -150,12 +152,14 @@
       "id": "negation",
       "note": "a stated absence is a requirement",
       "confirmedPrecision": 1,
-      "confirmedRecall": 0.33,
+      "confirmedRecall": 1,
       "unclearRecall": 1,
       "missingRecall": 1,
       "questionCoverage": 1,
       "confirmedGot": [
-        "integrations"
+        "pages",
+        "integrations",
+        "features"
       ],
       "confirmedExpected": [
         "integrations",
@@ -188,11 +192,12 @@
       "id": "two-voices",
       "note": "a pasted thread with the builder's reply inside",
       "confirmedPrecision": 1,
-      "confirmedRecall": 0.5,
+      "confirmedRecall": 1,
       "unclearRecall": 1,
       "missingRecall": 1,
       "questionCoverage": 1,
       "confirmedGot": [
+        "budget",
         "features"
       ],
       "confirmedExpected": [
@@ -207,12 +212,13 @@
       "id": "lakh-money",
       "note": "Indian money units",
       "confirmedPrecision": 1,
-      "confirmedRecall": 0.5,
+      "confirmedRecall": 1,
       "unclearRecall": 1,
       "missingRecall": 1,
       "questionCoverage": 1,
       "confirmedGot": [
-        "budget"
+        "budget",
+        "integrations"
       ],
       "confirmedExpected": [
         "budget",
@@ -227,19 +233,19 @@
       "note": "a named event instead of a date",
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
-      "unclearRecall": 0,
-      "missingRecall": 1,
-      "questionCoverage": 1,
+      "unclearRecall": 1,
+      "missingRecall": 0.75,
+      "questionCoverage": 0.9,
       "confirmedGot": [
         "features"
       ],
       "confirmedExpected": [
         "features"
       ],
-      "unclearMissed": [
-        "before Diwali"
+      "unclearMissed": [],
+      "missingMissed": [
+        "deadline"
       ],
-      "missingMissed": [],
       "blocked": 0
     },
     {
@@ -267,18 +273,16 @@
       "note": "the request comes from someone else",
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
-      "unclearRecall": 0,
+      "unclearRecall": 1,
       "missingRecall": 1,
-      "questionCoverage": 1,
+      "questionCoverage": 0.9,
       "confirmedGot": [
         "features"
       ],
       "confirmedExpected": [
         "features"
       ],
-      "unclearMissed": [
-        "will share the photos"
-      ],
+      "unclearMissed": [],
       "missingMissed": [],
       "blocked": 0
     },
@@ -357,13 +361,14 @@
     {
       "id": "already-answered",
       "note": "the builder's questions are already answered",
-      "confirmedPrecision": 0.83,
+      "confirmedPrecision": 0.86,
       "confirmedRecall": 1,
       "unclearRecall": 1,
       "missingRecall": 1,
-      "questionCoverage": 0.8,
+      "questionCoverage": 0.75,
       "confirmedGot": [
         "pages",
+        "content",
         "budget",
         "features",
         "hosting_domain",
@@ -375,7 +380,8 @@
         "budget",
         "revisions",
         "payment",
-        "hosting_domain"
+        "hosting_domain",
+        "content"
       ],
       "unclearMissed": [],
       "missingMissed": [],
@@ -417,12 +423,13 @@
       "id": "no-punctuation",
       "note": "one long run-on line",
       "confirmedPrecision": 1,
-      "confirmedRecall": 0.67,
+      "confirmedRecall": 1,
       "unclearRecall": 1,
       "missingRecall": 1,
-      "questionCoverage": 1,
+      "questionCoverage": 0.88,
       "confirmedGot": [
         "pages",
+        "integrations",
         "features"
       ],
       "confirmedExpected": [
@@ -458,11 +465,12 @@
       "id": "menu-and-orders",
       "note": "a restaurant that takes orders on chat",
       "confirmedPrecision": 1,
-      "confirmedRecall": 0.67,
+      "confirmedRecall": 1,
       "unclearRecall": 1,
       "missingRecall": 1,
       "questionCoverage": 1,
       "confirmedGot": [
+        "content",
         "integrations",
         "features"
       ],
@@ -479,12 +487,13 @@
       "id": "long-polished-request",
       "note": "a well written brief with a few gaps left",
       "confirmedPrecision": 1,
-      "confirmedRecall": 0.8,
+      "confirmedRecall": 1,
       "unclearRecall": 1,
       "missingRecall": 1,
       "questionCoverage": 1,
       "confirmedGot": [
         "pages",
+        "content",
         "deadline",
         "features",
         "revisions"
@@ -496,6 +505,120 @@
         "deadline",
         "revisions"
       ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "blocked": 0
+    },
+    {
+      "id": "voice-note-transcript",
+      "note": "a voice note typed out, no punctuation to lean on",
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 1,
+      "confirmedGot": [
+        "content",
+        "deadline",
+        "budget"
+      ],
+      "confirmedExpected": [
+        "budget",
+        "deadline",
+        "content"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "blocked": 0
+    },
+    {
+      "id": "signature-noise",
+      "note": "a short ask buried in a signature block",
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 1,
+      "confirmedGot": [
+        "features"
+      ],
+      "confirmedExpected": [
+        "features"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "blocked": 0
+    },
+    {
+      "id": "contradicts-itself",
+      "note": "two answers to the same question",
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 0.82,
+      "confirmedGot": [
+        "budget"
+      ],
+      "confirmedExpected": [
+        "budget"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "blocked": 0
+    },
+    {
+      "id": "removal-and-addition",
+      "note": "a feature taken away and another added",
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 1,
+      "confirmedGot": [
+        "features",
+        "integrations",
+        "revisions"
+      ],
+      "confirmedExpected": [
+        "features",
+        "integrations",
+        "revisions"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "blocked": 0
+    },
+    {
+      "id": "marathi-english",
+      "note": "Marathi mixed with English",
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 1,
+      "confirmedGot": [
+        "pages",
+        "features"
+      ],
+      "confirmedExpected": [
+        "pages",
+        "features"
+      ],
+      "unclearMissed": [],
+      "missingMissed": [],
+      "blocked": 0
+    },
+    {
+      "id": "everything-vague",
+      "note": "admiration instead of requirements",
+      "confirmedPrecision": 1,
+      "confirmedRecall": 1,
+      "unclearRecall": 1,
+      "missingRecall": 1,
+      "questionCoverage": 1,
+      "confirmedGot": [],
+      "confirmedExpected": [],
       "unclearMissed": [],
       "missingMissed": [],
       "blocked": 0

@@ -12,7 +12,7 @@ This file exists so that the submission form's "features completed" list and its
 - The nine-decision gap checklist.
 - An editable brief, with anything the builder types marked "you added this" and kept out of the client-facing text.
 - Deliverables checklist built only from confirmed items.
-- Prioritised questions, five by default, copyable as a plain message.
+- Prioritised questions, five by default, shown as one send-ready message you can paste to the client or copy.
 - Copy the brief as markdown.
 - Assumption ledger: client said, you added, still open.
 - Conflict detection: deadline versus scope, content after launch, direct contradiction.
@@ -22,7 +22,7 @@ This file exists so that the submission form's "features completed" list and its
 - Redaction of emails and phone numbers, on by default.
 - Local mode with no key, with a visible banner and the reason.
 - Rate limiting and an 8,000-character cap.
-- Published evaluation at /eval, generated from 25 labelled cases.
+- Published evaluation at /eval, generated from 31 labelled cases.
 
 ## Partial
 

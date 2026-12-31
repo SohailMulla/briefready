@@ -10,7 +10,7 @@ export interface VagueEntry {
 /** Words that look like requirements but do not settle a decision. */
 export const VAGUE: VagueEntry[] = [
   {
-    terms: ["achaa", "accha", "achha", "modern", "clean", "sleek", "professional", "premium", "world-class", "beautiful", "stunning", "nice looking", "attractive", "classy", "elegant", "creative", "trendy", "funky", "look good", "looks good", "good looking"],
+    terms: ["achaa", "accha", "achha", "modern", "clean", "sleek", "professional", "premium", "world-class", "world class", "beautiful", "stunning", "nice looking", "attractive", "classy", "elegant", "creative", "trendy", "funky", "look good", "looks good", "good looking"],
     decision: "visual direction, and the references that define it",
     question: "Which two or three sites do you like the look of, and what do you like about them?",
     field: "features",
@@ -40,7 +40,7 @@ export const VAGUE: VagueEntry[] = [
     field: "features",
   },
   {
-    terms: ["kitna", "kitna lagega", "budget is flexible", "budget flexible", "flexible budget", "budget is not a problem", "affordable", "cheap", "reasonable", "competitive", "we can discuss", "open to options", "budget no issue", "negotiable", "flexible", "around 30000", "around 40000", "around 50000", "approximately", "roughly"],
+    terms: ["kitna", "kitna lagega", "budget is flexible", "budget flexible", "flexible budget", "budget is not a problem", "budget is not an issue", "money is not an issue", "money is not a problem", "money no issue", "affordable", "cheap", "reasonable", "competitive", "we can discuss", "open to options", "budget no issue", "negotiable", "flexible", "around 30000", "around 40000", "around 50000", "approximately", "roughly"],
     decision: "a figure or a ceiling to quote against",
     question: "What budget range are you working with?",
     field: "budget",
@@ -75,11 +75,11 @@ export const FEATURES: FeatureEntry[] = [
   { terms: ["contact form", "enquiry form", "contact us form", "get in touch form"], label: "Contact form", field: "features" },
   { terms: ["gallery", "photo gallery", "lookbook", "before and after"], label: "Gallery", field: "features" },
   { terms: ["blog", "articles", "news section", "updates page"], label: "Blog", field: "features" },
-  { terms: ["payment gateway", "online payment", "online payments", "accept payments", "checkout", "razorpay", "stripe", "paytm", "upi"], label: "Online payments", field: "integrations" },
+  { terms: ["payment gateway", "online payment", "online payments", "accept payments", "checkout", "razorpay", "stripe", "paytm", "upi", "payments"], label: "Online payments", field: "integrations" },
   { terms: ["order on whatsapp", "whatsapp order", "whatsapp orders", "order by whatsapp", "order on wa", "whatsapp pe order"], label: "Orders over WhatsApp", field: "integrations" },
   { terms: ["booking", "appointment", "appointments", "schedule a slot", "reservation", "reservations"], label: "Booking", field: "features" },
   { terms: ["login", "log in", "sign up", "signup", "user accounts", "members area", "dashboard"], label: "Accounts and login", field: "features" },
-  { terms: ["products", "product catalogue", "catalog", "menu", "price list", "inventory", "stock"], label: "Product catalogue", field: "features" },
+  { terms: ["products", "product catalogue", "catalogue", "catalog", "menu", "price list", "inventory", "stock"], label: "Product catalogue", field: "features" },
   { terms: ["reviews", "testimonials", "ratings", "google reviews"], label: "Reviews", field: "features" },
   { terms: ["map", "directions", "google maps", "location map", "address on the site"], label: "Map and directions", field: "features" },
   { terms: ["newsletter", "mailing list", "subscribe"], label: "Newsletter", field: "integrations" },
@@ -106,4 +106,4 @@ export const GAP_FIELDS: { field: FieldKey; label: string; question: string }[] 
 ];
 
 /** Words that flip a stated feature into a stated absence. */
-export const NEGATORS = ["no", "not", "without", "don't need", "dont need", "do not need", "skip", "nahi", "nako", "not required", "no need"];
+export const NEGATORS = ["no", "not", "without", "don't need", "dont need", "do not need", "skip", "remove", "drop", "exclude", "no longer", "nahi", "nako", "not required", "no need"];

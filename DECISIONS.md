@@ -24,7 +24,7 @@ The scaffold's Tailwind 4 integration for Next 16 failed at build in this enviro
 
 **Rejected:** Vitest, which the Round 1 plan named.
 
-The parts that must not regress are pure functions: the validator, the rules, the merge, the question ordering. Node 22 runs TypeScript directly with type stripping, so `npm test` needs no test framework, no transform and no config. 18 tests, about 300ms, zero dependencies. If the suite grows into component tests, Vitest comes back.
+The parts that must not regress are pure functions: the validator, the rules, the merge, the question ordering. Node 22 runs TypeScript directly with type stripping, so `npm test` needs no test framework, no transform and no config. 29 tests, about 400ms, zero dependencies. If the suite grows into component tests, Vitest comes back.
 
 ## Deterministic rules engine, always on
 
