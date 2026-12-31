@@ -21,27 +21,39 @@ export default function Home() {
   const [redact, setRedact] = useState(true);
 
   useEffect(() => {
-    const hash = window.location.hash;
-    if (!hash.startsWith("#b=")) return;
-    try {
-      const payload = JSON.parse(decodeURIComponent(atob(hash.slice(3))));
-      if (payload?.review) {
+    let cancelled = false;
+
+    const apply = (hash: string): boolean => {
+      if (!hash.startsWith("#b=")) return false;
+      try {
+        const payload = JSON.parse(decodeURIComponent(atob(hash.slice(3))));
+        if (!payload?.review) return false;
         setReview(payload.review as Review);
         setText(payload.review.requestText ?? "");
         setFields(payload.fields ?? {});
+        return true;
+      } catch (err) {
+        console.error("share link could not be read", err);
+        setError("That share link could not be read. Paste the request again, or ask for a new link.");
+        return true;
       }
-    } catch (err) {
-      console.error("share link could not be read", err);
-      setError("That share link could not be read. Paste the request again, or ask for a new link.");
-    }
-  }, []);
-
-  useEffect(() => {
-    const onHash = () => {
-      if (window.location.hash.startsWith("#b=")) window.location.reload();
     };
+
+    // The router can settle the hash a moment after hydration, so retry briefly
+    // instead of reading window.location.hash once and giving up.
+    const attempt = (n: number) => {
+      if (cancelled) return;
+      if (apply(window.location.hash)) return;
+      if (n < 10) setTimeout(() => attempt(n + 1), 120);
+    };
+    attempt(0);
+
+    const onHash = () => attempt(0);
     window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("hashchange", onHash);
+    };
   }, []);
 
   const message = useMemo(() => (review ? questionsMessage(review) : ""), [review]);
