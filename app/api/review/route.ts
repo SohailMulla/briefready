@@ -22,7 +22,10 @@ export async function POST(req: NextRequest) {
   const startedAt = Date.now();
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (rateLimited(ip)) {
-    return NextResponse.json({ error: "Too many reviews from this connection. Wait a minute and try again." }, { status: 429 });
+    return NextResponse.json(
+      { error: "Too many reviews from this connection. The limit is 30 in ten minutes; try again shortly." },
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
   }
 
   let body: unknown;

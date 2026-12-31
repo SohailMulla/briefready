@@ -193,6 +193,7 @@ export default function Home() {
 
       {review && (
         <>
+          <h1 style={{ marginBottom: 14 }}>The brief for this request</h1>
           <div className="row spread no-print" style={{ marginBottom: 16 }}>
             <div className="row">
               <span className={`pill ${review.meta.mode === "hybrid" ? "confirmed" : "unclear"}`}>
@@ -239,7 +240,7 @@ export default function Home() {
                 </div>
               </section>
               <ReviewPanel items={review.items} vague={review.vagueTerms} onSelect={select} />
-              <GapChecklist gaps={review.gaps} />
+              <GapChecklist gaps={review.gaps} fields={fields} />
             </div>
 
             <div>

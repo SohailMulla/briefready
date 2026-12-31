@@ -29,6 +29,56 @@ function hasNegation(text: string, index: number): boolean {
   );
 }
 
+function cleanPageName(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^(?:an?|the)\s+/i, "")
+    .replace(/^page\s+for\s+/i, "")
+    .replace(/[.,;]+$/, "")
+    .trim();
+}
+
+/** A written page list, read as written: after "pages", a colon list or the next sentence. */
+function readPageNames(text: string): { names: string[]; start: number; end: number } | null {
+  const marker = /\bpages?\b/gi;
+  let m: RegExpExecArray | null;
+  while ((m = marker.exec(text))) {
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 200);
+    let list = "";
+    let offset = -1;
+    const colon = /^[\s\w]{0,40}?[:\-\u2013]\s*([^.\n;]{3,160})/.exec(after);
+    if (colon && /,|\band\b|&/i.test(colon[1])) {
+      list = colon[1];
+      offset = m.index + m[0].length + colon[0].indexOf(colon[1]);
+    }
+    if (!list) {
+      const nextSentence = /^[^.\n]{0,90}\.\s*([A-Z][^.\n]{5,160})/.exec(after);
+      if (nextSentence && /,|\band\b/i.test(nextSentence[1])) {
+        list = nextSentence[1];
+        offset = m.index + m[0].length + nextSentence[0].indexOf(nextSentence[1]);
+      }
+    }
+    if (!list) continue;
+    const names = list
+      .split(/,|\band\b|&/i)
+      .map(cleanPageName)
+      .filter((n) => n.length > 1 && n.split(/\s+/).length <= 3 && !/^(?:skip|remove|drop|actually)\b/i.test(n));
+    if (names.length < 2) continue;
+    const tail = text.slice(offset + list.length, offset + list.length + 90);
+    const dropped = [...tail.matchAll(/\b(?:skip|remove|drop|no)\s+(?:the\s+)?([a-z][\w ]{1,20})/gi)].map((r) => r[1].trim().toLowerCase());
+    const kept = names.filter((n) => !dropped.some((d) => n.toLowerCase().includes(d) || d.includes(n.toLowerCase())));
+    return { names: kept.length > 0 ? kept : names, start: offset, end: offset + list.length };
+  }
+  return null;
+}
+
+function inQuestion(text: string, index: number): boolean {
+  const before = Math.max(text.lastIndexOf(".", index - 1), text.lastIndexOf("\n", index - 1), text.lastIndexOf("!", index - 1), text.lastIndexOf("?", index - 1));
+  const next = text.slice(index).search(/[.!?\n]/);
+  if (next === -1) return false;
+  return text[index + next] === "?";
+}
+
 function extractPages(text: string, items: Item[]) {
   const count = /(\d+|single|one|two|three|four|five|six|seven|eight|nine|ten|a few|some|several)\s+(?:web\s?)?pages?\b/gi;
   const counts: { raw: string; n?: number; vague: boolean; start: number; end: number }[] = [];
@@ -40,22 +90,14 @@ function extractPages(text: string, items: Item[]) {
     counts.push({ raw, n, vague: vagueCount, start: m.index, end: m.index + m[0].length });
   }
 
-  // A written list is read as written, not filtered through the page-word lexicon.
-  const marker = /\bpages?\b\s*(?:[:\-\u2013]|include|includes|are|:)\s*([^.\n;]{3,140})/i.exec(text);
-  if (marker) {
-    const names = marker[1]
-      .split(/,|\band\b|&/i)
-      .map((n) => n.trim().replace(/^(?:an?|the)\s+/i, "").replace(/[.]+$/, ""))
-      .filter((n) => n.length > 1 && n.split(/\s+/).length <= 3);
-    if (names.length >= 2) {
-      const start = marker.index + marker[0].indexOf(marker[1]);
-      const count0 = counts[0];
-      const label = count0 && !count0.vague
-        ? `${count0.n} page${count0.n === 1 ? "" : "s"}${count0.n === names.length ? "" : ` stated, ${names.length} named`}: ${names.join(", ")}`
-        : `Pages: ${names.join(", ")}`;
-      push(items, text, "pages", "confirmed", label, start, start + marker[1].length);
-      return;
-    }
+  const written = readPageNames(text);
+  if (written) {
+    const count0 = counts[0];
+    const label = count0 && !count0.vague
+      ? `${count0.n} page${count0.n === 1 ? "" : "s"}${count0.n === written.names.length ? "" : ` stated, ${written.names.length} named`}: ${written.names.join(", ")}`
+      : `Pages: ${written.names.join(", ")}`;
+    push(items, text, "pages", "confirmed", label, written.start, written.end);
+    return;
   }
 
   const hits: { word: string; start: number; end: number }[] = [];
@@ -163,7 +205,10 @@ function extractFeatures(text: string, items: Item[]) {
         if (spans.length >= 3) break;
       }
     }
-    for (const sp of spans.slice(0, 3)) {
+    const negatedSpans = spans.filter((sp) => hasNegation(text, sp.start));
+    const use = negatedSpans.length > 0 ? negatedSpans : spans;
+    for (const sp of use.slice(0, 3)) {
+      if (inQuestion(text, sp.start)) continue;
       const negated = hasNegation(text, sp.start);
       push(items, text, entry.field, "confirmed",
         negated ? `No ${entry.label.charAt(0).toLowerCase()}${entry.label.slice(1)}` : entry.label,
@@ -283,20 +328,49 @@ export function runRules(text: string): { items: Item[]; vagueTerms: VagueTerm[]
   extractFeatures(text, items);
   extractTerms(text, items);
   const vagueTerms = extractVague(text);
-  const deduped = dedupe(items);
+  const deduped = labelMatchesQuote(dedupe(items), text);
   return { items: deduped, vagueTerms, gaps: computeGaps(deduped) };
 }
 
 export function dedupe(items: Item[]): Item[] {
   const out: Item[] = [];
   for (const item of items) {
+    const key = item.label.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
     const clash = out.find(
-      (o) => o.field === item.field && o.span && item.span &&
-        Math.min(o.span.end, item.span.end) > Math.max(o.span.start, item.span.start),
+      (o) =>
+        (o.field === item.field && o.span && item.span &&
+          Math.min(o.span.end, item.span.end) > Math.max(o.span.start, item.span.start)) ||
+        (o.field === item.field && o.label.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim() === key),
     );
     if (!clash) out.push(item);
   }
   return out;
+}
+
+const STOPWORDS = new Set(["the", "and", "with", "from", "this", "that", "your", "you", "for", "into", "have", "has", "are", "was", "not", "all", "any", "can", "will", "would"]);
+/** Words a label may use without the quote containing them: they describe the finding, not the request. */
+const LABEL_WORDS = new Set([
+  "page", "pages", "budget", "launch", "payment", "terms", "client", "supplies", "stated", "named",
+  "date", "round", "rounds", "revision", "revisions", "content", "text", "photos", "hosting", "domain",
+  "live", "already", "ready", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+]);
+
+/** A label may not assert a word that neither the quote nor the request contains. */
+function labelMatchesQuote(items: Item[], text: string): Item[] {
+  const request = text.toLowerCase();
+  return items.map((item) => {
+    if (!item.quote || item.state !== "confirmed") return item;
+    const quote = item.quote.toLowerCase();
+    const extra = item.label
+      .toLowerCase()
+      .replace(/[^a-z0-9 ]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 3 && !STOPWORDS.has(w) && !LABEL_WORDS.has(w) && !quote.includes(w) && !request.includes(w));
+    if (extra.length === 0) return item;
+    const quoted = item.quote.charAt(0).toUpperCase() + item.quote.slice(1);
+    const fallback = /^no\b/i.test(item.label) ? `No ${quoted.charAt(0).toLowerCase()}${quoted.slice(1)}` : quoted;
+    return { ...item, label: fallback };
+  });
 }
 
 export { MONTHS };

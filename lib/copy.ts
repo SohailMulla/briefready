@@ -65,7 +65,10 @@ export function statedFacts(review: Review): { site: string[]; commercial: strin
         features.map((label) => {
           const text = lower(label);
           if (/^no /.test(text)) return text;
-          return `${/^[aeiou]/.test(text) ? "an" : "a"} ${text}`;
+          const first = text.split(/\s+/)[0];
+          const plural = first.endsWith("s") && !first.endsWith("ss");
+          if (plural) return text;
+          return `${/^[aeiou]/.test(first) ? "an" : "a"} ${text}`;
         }),
       ),
     );
@@ -78,20 +81,33 @@ export function statedFacts(review: Review): { site: string[]; commercial: strin
   const content = first("content");
   if (content) {
     const date = (content.quote ?? "").match(/\b(\d{1,2}\s*(?:st|nd|rd|th)?\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|\d{1,2}[\/. -]\d{1,2})\b/i);
-    if (/already ready/i.test(content.label)) site.push("the photos and text already in hand");
-    else if (/writes/i.test(content.label)) site.push("you writing the copy");
-    else if (date) site.push(`the text and photos from you by ${date[1]}`);
-    else site.push("the text and photos from you");
+    const mentions = (content.quote ?? "").toLowerCase();
+    const what = /photo|image|picture/.test(mentions) && /text|copy|content/.test(mentions)
+      ? "the text and photos"
+      : /photo|image|picture/.test(mentions)
+        ? "the photos"
+        : /text|copy/.test(mentions)
+          ? "the text"
+          : "the content";
+    if (/already ready/i.test(content.label)) site.push(`${what} already in hand`);
+    else if (/writes/i.test(content.label)) site.push(`you writing ${what}`);
+    else if (date) site.push(`${what} from you by ${date[1]}`);
+    else site.push(`${what} from you`);
   }
 
   const deadline = first("deadline");
   if (deadline) {
-    const date = deadline.label.replace(/^Launch by\s*/i, "");
+    const date = deadline.label
+      .replace(/^Launch by\s*/i, "")
+      .replace(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/i, (mo) => mo.charAt(0).toUpperCase() + mo.slice(1).toLowerCase());
     site.push(`live by ${lower(date)}`);
   }
 
   const budget = first("budget");
-  if (budget) commercial.push(`a budget of ${lower(budget.label.replace(/^Budget\s*/i, ""))}`);
+  if (budget) {
+    const amount = lower(budget.label.replace(/^Budget\s*/i, "")).replace(/(\d)\s*(k|thousand|lakh|lac|l)\b/i, "$1 $2");
+    commercial.push(`a budget of ${amount}`);
+  }
 
   const revisions = first("revisions");
   if (revisions) {

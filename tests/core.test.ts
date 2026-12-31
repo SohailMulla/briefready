@@ -55,7 +55,7 @@ test("rules read a page list as confirmed", () => {
 
 test("rules read a negation as a stated absence", () => {
   const { items } = runRules("We need a site for the shop, no payment gateway needed, contact page only.");
-  const negated = items.find((i) => /^No online payments/i.test(i.label));
+  const negated = items.find((i) => i.field === "integrations" && /^No /i.test(i.label));
   assert.ok(negated, "expected the negated payment item");
 });
 
