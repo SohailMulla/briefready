@@ -14,7 +14,9 @@ export class NoProvider extends Error {
 }
 
 const ADAPTION_URL = "https://api.prod.adaptionlabs.ai/api/v1/chat/completions";
-const ADAPTION_MODEL = process.env.ADAPTION_MODEL || "gemma-4-26b-a4b-it";
+const PRIMARY_MODEL = process.env.ADAPTION_MODEL || "gemma-4-26b-a4b-it";
+const FALLBACK_MODEL = "qwen4-35b-a3b";
+const ADAPTION_MODEL = PRIMARY_MODEL;
 
 function coerce(raw: unknown): ModelItem[] {
   if (!raw || typeof raw !== "object") return [];
@@ -41,19 +43,19 @@ function coerce(raw: unknown): ModelItem[] {
   return out.slice(0, 12);
 }
 
-async function callAdaption(text: string, extraNote?: string): Promise<ModelItem[]> {
+async function attempt(text: string, model: string, extraNote?: string): Promise<ModelItem[]> {
   const key = process.env.ADAPTION_API_KEY;
   if (!key) throw new NoProvider();
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 14000);
+  const timer = setTimeout(() => controller.abort(), 9000);
   try {
     const res = await fetch(ADAPTION_URL, {
       method: "POST",
       signal: controller.signal,
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify({
-        model: ADAPTION_MODEL,
+        model,
         temperature: 0.1,
         max_tokens: 1200,
         response_format: { type: "json_object" },
@@ -71,6 +73,31 @@ async function callAdaption(text: string, extraNote?: string): Promise<ModelItem
   } finally {
     clearTimeout(timer);
   }
+}
+
+function retryable(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /provider 5\d\d|aborted|empty completion|fetch failed|network/i.test(message);
+}
+
+/**
+ * The provider is a third party. A transient 502 from it must not turn the
+ * review into a worse product: one retry, then a second model, then local mode.
+ */
+async function callAdaption(text: string, extraNote?: string): Promise<ModelItem[]> {
+  let lastError: unknown = new Error("provider unavailable");
+  for (const model of [PRIMARY_MODEL, FALLBACK_MODEL]) {
+    for (let tries = 0; tries < 2; tries++) {
+      try {
+        return await attempt(text, model, extraNote);
+      } catch (error) {
+        lastError = error;
+        if (error instanceof NoProvider) throw error;
+        if (!retryable(error)) break;
+      }
+    }
+  }
+  throw lastError;
 }
 
 export function getProvider(): Extractor | null {
