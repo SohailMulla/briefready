@@ -98,8 +98,9 @@ Round 1 planned a separate Round 3 for the last three. The organiser made Round 
 
 A two minute walkthrough: paste a request, read the three states, copy the message, check the client's reply.
 
-**Demo video:** _TODO: add the link here before publishing. Nothing else in this file needs to change._
+**Demo video:** [Watch the walkthrough](https://drive.google.com/file/d/1hvWGBOkEx37nbav6hN-0UL7gbnYr5U1h/view?usp=sharing)
+(1 min 52 s, narrated, captions burned in, no sign-in).
 
-If that link is not filled in, the app is the demo: <https://briefready-eta-ecru.vercel.app>. Paste the sample
-request and it runs end to end with no account and no setup.
+The app itself is the demo too: <https://briefready-eta-ecru.vercel.app>. Paste the sample request and it runs end
+to end with no account and no setup.
 
