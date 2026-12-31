@@ -37,21 +37,25 @@ export default function AssumptionLedger({ review, fields }: Props) {
         </div>
       )}
 
-      {review.removed.length > 0 && (
-        <details style={{ marginTop: 14 }}>
-          <summary className="small muted">
-            {review.removed.length} item{review.removed.length === 1 ? "" : "s"} blocked by the quote check
-          </summary>
-          <div className="card" style={{ marginTop: 8 }}>
-            {review.removed.map((r: RemovedItem, idx: number) => (
+      <div style={{ marginTop: 14 }}>
+        <h2>Blocked by the quote check</h2>
+        <div className="card">
+          {review.removed.length === 0 ? (
+            <p className="small muted" style={{ margin: 0 }}>
+              Nothing was rejected in this request. The rules can only quote the request itself, so in local mode there
+              is nothing to reject; when the model is in the loop, any line whose quote is not in the request appears
+              here with its reason instead of being shown as a requirement.
+            </p>
+          ) : (
+            review.removed.map((r: RemovedItem, idx: number) => (
               <div key={idx} className="small" style={{ marginBottom: 6 }}>
                 <span className="pill missing">{r.reason.replace(/_/g, " ")}</span> {r.label}
                 {r.quote && <div className="quote">&ldquo;{r.quote}&rdquo;</div>}
               </div>
-            ))}
-          </div>
-        </details>
-      )}
+            ))
+          )}
+        </div>
+      </div>
     </section>
   );
 }

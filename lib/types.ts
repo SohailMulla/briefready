@@ -44,6 +44,7 @@ export interface VagueTerm {
   span: Span;
   decision: string;
   question: string;
+  field: FieldKey;
 }
 
 export interface Conflict {

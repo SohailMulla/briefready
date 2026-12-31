@@ -2,21 +2,127 @@ import type { Review } from "./types.ts";
 
 export const SAMPLE = `Hi, we need a modern website for our shop quickly. Home page, about us and contact page, and we want people to order on WhatsApp. I will send photos later. Budget is flexible.`;
 
+function lower(value: string): string {
+  if (value === value.toUpperCase()) return value;
+  return value.charAt(0).toLowerCase() + value.slice(1);
+}
+
+function joinList(parts: string[]): string {
+  if (parts.length === 0) return "";
+  if (parts.length === 1) return parts[0];
+  // A clause that already contains "and" would read badly next to another one,
+  // so those lists run on commas only.
+  if (parts.some((p) => / and /.test(p))) return parts.join(", ");
+  return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+}
+
+function contentWords(value: string): Set<string> {
+  return new Set(
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9 ]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 3),
+  );
+}
+
+/** The facts the client stated, said the way a person would say them back. */
+export function statedFacts(review: Review): { site: string[]; commercial: string[] } {
+  const confirmed = review.items.filter((i) => i.state === "confirmed");
+  const first = (field: string) => confirmed.find((i) => i.field === field);
+  const site: string[] = [];
+  const commercial: string[] = [];
+  const used = new Set<string>();
+
+  const pages = first("pages");
+  if (pages) {
+    const label = pages.label;
+    const listed = label.match(/^(?:(\d+) pages?|Pages|Page named):\s*(.+)$/);
+    if (listed) {
+      const names = listed[2].replace(/, ([^,]*)$/, " and $1");
+      site.push(listed[1] ? `${listed[1]} pages (${names})` : `${names} pages`);
+    } else {
+      site.push(lower(label));
+    }
+    for (const w of contentWords(label)) used.add(w);
+  }
+
+  const featureLabels = confirmed.filter((i) => i.field === "features").map((i) => i.label);
+  const features = featureLabels.filter((label) => {
+    const words = [...contentWords(label)];
+    return !words.some((w) => used.has(w));
+  });
+  if (features.length > 0) {
+    site.push(
+      joinList(
+        features.map((label) => {
+          const text = lower(label);
+          return `${/^[aeiou]/.test(text) ? "an" : "a"} ${text}`;
+        }),
+      ),
+    );
+    for (const label of features) for (const w of contentWords(label)) used.add(w);
+  }
+
+  const integrations = confirmed.filter((i) => i.field === "integrations").map((i) => lower(i.label));
+  if (integrations.length > 0) site.push(joinList(integrations));
+
+  const content = first("content");
+  if (content) {
+    const date = (content.quote ?? "").match(/\b(\d{1,2}\s*(?:st|nd|rd|th)?\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|\d{1,2}[\/. -]\d{1,2})\b/i);
+    if (/already ready/i.test(content.label)) site.push("the photos and text already in hand");
+    else if (/writes/i.test(content.label)) site.push("you writing the copy");
+    else if (date) site.push(`the text and photos from you by ${date[1]}`);
+    else site.push("the text and photos from you");
+  }
+
+  const deadline = first("deadline");
+  if (deadline) {
+    const date = deadline.label.replace(/^Launch by\s*/i, "");
+    site.push(`live by ${lower(date)}`);
+  }
+
+  const budget = first("budget");
+  if (budget) commercial.push(`a budget of ${lower(budget.label.replace(/^Budget\s*/i, ""))}`);
+
+  const revisions = first("revisions");
+  if (revisions) {
+    const text = lower(revisions.label);
+    commercial.push(/revision/i.test(text) ? text : `${text} of revisions`);
+  }
+
+  const payment = first("payment");
+  if (payment) commercial.push(lower(payment.label.replace(/^Payment terms:\s*/i, "")));
+
+  const hosting = first("hosting_domain");
+  if (hosting) {
+    commercial.push(/already/i.test(hosting.quote ?? "") ? "the domain and hosting already in place" : "the domain and hosting");
+  }
+
+  return { site, commercial };
+}
+
 export function questionsMessage(review: Review, limit = 5): string {
-  const qs = review.questions.slice(0, limit).map((q) => q.text);
-  if (qs.length === 0) return "Thanks, I have everything I need to start. I will send the brief today.";
-  const seenFields = new Set<string>();
-  const confirmed = review.items
-    .filter((i) => i.state === "confirmed" && !seenFields.has(i.field) && Boolean(seenFields.add(i.field)))
-    .map((i) => i.label.replace(/:\s*/g, " "))
-    .map((i) => (i === i.toUpperCase() ? i : i.charAt(0).toLowerCase() + i.slice(1)))
-    .slice(0, 3);
+  const seen = new Set<string>();
+  const questions: string[] = [];
+  for (const q of review.questions) {
+    const k = q.text.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    questions.push(q.text);
+    if (questions.length === limit) break;
+  }
+  if (questions.length === 0) return "Thanks, I have everything I need to start. I will send the brief today.";
+
+  const { site, commercial } = statedFacts(review);
   const out: string[] = ["Hi, thanks for the details."];
-  if (confirmed.length > 0) out.push("", `What I have so far: ${confirmed.join(", ")}.`);
+  if (site.length > 0) out.push("", `So far I have ${joinList(site)}.`);
+  if (commercial.length > 0) out.push("", `On the commercial side: ${joinList(commercial)}.`);
+
   const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
-  const lead = qs.length === 1 ? "One thing before I can price it:" : `${WORDS[qs.length] ?? qs.length} things before I can price it:`;
+  const lead = questions.length === 1 ? "One thing before I can price it:" : `${WORDS[questions.length] ?? questions.length} things before I can price it:`;
   out.push("", lead, "");
-  for (const q of qs) out.push(`- ${q}`);
+  for (const q of questions) out.push(`- ${q}`);
   out.push("", "Once I have these I will send a written brief with the scope, the price and a date.");
   return out.join("\n");
 }

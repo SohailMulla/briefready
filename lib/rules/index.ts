@@ -3,7 +3,7 @@ import { FEATURES, GAP_FIELDS, NEGATORS, VAGUE } from "./lexicon.ts";
 
 const PAGE_WORDS = ["home", "about", "contact", "services", "products", "gallery", "blog", "faq", "pricing", "team", "portfolio", "menu", "reviews", "careers"];
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-const WORD_NUM: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+const WORD_NUM: Record<string, number> = { single: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 
 function push(items: Item[], text: string, field: FieldKey, state: Item["state"], label: string, start: number, end: number, extra?: Partial<Item>) {
   const quote = text.slice(start, end);
@@ -30,16 +30,14 @@ function hasNegation(text: string, index: number): boolean {
 }
 
 function extractPages(text: string, items: Item[]) {
-  const count = /(\d+|one|two|three|four|five|six|seven|eight|nine|ten|a few|some|several)\s+(?:web\s?)?pages?\b/gi;
+  const count = /(\d+|single|one|two|three|four|five|six|seven|eight|nine|ten|a few|some|several)\s+(?:web\s?)?pages?\b/gi;
+  const counts: { raw: string; n?: number; vague: boolean; start: number; end: number }[] = [];
   let m: RegExpExecArray | null;
   while ((m = count.exec(text))) {
     const raw = m[1].toLowerCase();
     const vagueCount = ["a few", "some", "several"].includes(raw);
     const n = /\d+/.test(raw) ? parseInt(raw, 10) : WORD_NUM[raw];
-    push(items, text, "pages", vagueCount ? "unclear" : "confirmed",
-      vagueCount ? `Page count stated only as "${raw}"` : `${n} page${n === 1 ? "" : "s"}`,
-      m.index, m.index + m[0].length,
-      vagueCount ? { decision: "how many pages, and which ones" } : undefined);
+    counts.push({ raw, n, vague: vagueCount, start: m.index, end: m.index + m[0].length });
   }
 
   const hits: { word: string; start: number; end: number }[] = [];
@@ -48,25 +46,39 @@ function extractPages(text: string, items: Item[]) {
     if (m) hits.push({ word: w, start: m.index, end: m.index + m[0].length });
   }
   hits.sort((a, b) => a.start - b.start);
-  // A page list only counts as a page list when the request actually talks about pages.
   const mentionsPages = /\bpages?\b/i.test(text);
-  if (hits.length >= 2 && mentionsPages) {
-    push(items, text, "pages", "confirmed",
-      `Pages: ${hits.slice(0, 8).map((h) => h.word).join(", ")}`,
-      hits[0].start, hits[hits.length - 1].end);
+  const listed = hits.length >= 2 && mentionsPages;
+  const named: { word: string; start: number; end: number }[] = [];
+  if (!listed) {
+    for (const w of PAGE_WORDS) {
+      const m = new RegExp(`\\b${w}\\s+pages?\\b`, "i").exec(text);
+      if (m) named.push({ word: w, start: m.index, end: m.index + m[0].length });
+    }
+    named.sort((a, b) => a.start - b.start);
+  }
+
+  const first = counts[0];
+  if (listed) {
+    const names = hits.slice(0, 8).map((h) => h.word);
+    const label = first && !first.vague
+      ? `${first.n} page${first.n === 1 ? "" : "s"}${first.n === names.length ? "" : ` stated, ${names.length} named`}: ${names.join(", ")}`
+      : `Pages: ${names.join(", ")}`;
+    push(items, text, "pages", "confirmed", label, hits[0].start, hits[hits.length - 1].end);
     return;
   }
-  // "a contact page" names one page outright, even without a list around it.
-  const named: { word: string; start: number; end: number }[] = [];
-  for (const w of PAGE_WORDS) {
-    const m = new RegExp(`\\b${w}\\s+pages?\\b`, "i").exec(text);
-    if (m) named.push({ word: w, start: m.index, end: m.index + m[0].length });
-  }
-  named.sort((a, b) => a.start - b.start);
   if (named.length > 0) {
-    push(items, text, "pages", "confirmed",
-      `Page named: ${named.map((h) => h.word).join(", ")}`,
-      named[0].start, named[named.length - 1].end);
+    const names = named.map((h) => h.word);
+    const label = first && !first.vague && first.n
+      ? `${first.n} page${first.n === 1 ? "" : "s"}: ${names.join(", ")}`
+      : `Page named: ${names.join(", ")}`;
+    push(items, text, "pages", "confirmed", label, named[0].start, named[named.length - 1].end);
+    return;
+  }
+  for (const c of counts) {
+    push(items, text, "pages", c.vague ? "unclear" : "confirmed",
+      c.vague ? `Page count stated only as "${c.raw}"` : `${c.n} page${c.n === 1 ? "" : "s"}`,
+      c.start, c.end,
+      c.vague ? { decision: "how many pages, and which ones" } : undefined);
   }
 }
 
@@ -172,8 +184,12 @@ function extractTerms(text: string, items: Item[]) {
     push(items, text, "revisions", "confirmed", `${m[1]} ${m[2]}`, m.index, m.index + m[0].length);
   }
   const payment = /\b(\d{1,3}%\s*(advance|upfront|on delivery|before launch)|full payment|milestone payments?|50-50)\b/gi;
-  while ((m = payment.exec(text))) {
-    push(items, text, "payment", "confirmed", `Payment terms: ${m[0]}`, m.index, m.index + m[0].length);
+  const terms: { text: string; start: number; end: number }[] = [];
+  while ((m = payment.exec(text))) terms.push({ text: m[0], start: m.index, end: m.index + m[0].length });
+  if (terms.length > 0) {
+    push(items, text, "payment", "confirmed",
+      `Payment terms: ${terms.map((t) => t.text).join(" and ")}`,
+      terms[0].start, terms[terms.length - 1].end);
   }
 }
 
@@ -194,6 +210,7 @@ function extractVague(text: string): VagueTerm[] {
         span: { start: m.index, end: m.index + m[0].length },
         decision: entry.decision,
         question: entry.question,
+        field: entry.field,
       });
     }
   }
@@ -213,6 +230,7 @@ function extractVague(text: string): VagueTerm[] {
         span: { start: m.index, end: m.index + m[0].length },
         decision: entry.decision,
         question: entry.question,
+        field: entry.field,
       });
     }
   }

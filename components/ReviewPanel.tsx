@@ -20,7 +20,7 @@ export default function ReviewPanel({ items, vague, onSelect }: Props) {
             <h2>{state === "confirmed" ? "Confirmed" : "Unclear"}</h2>
             {list.length === 0 ? (
               <p className="muted small">
-                {state === "confirmed" ? "Nothing is stated plainly yet." : "No vague wording found."}
+                {state === "confirmed" ? "Nothing is stated plainly yet." : "Nothing unclear in this request."}
               </p>
             ) : (
               list.map((i) => (
@@ -46,7 +46,7 @@ export default function ReviewPanel({ items, vague, onSelect }: Props) {
       <section className="no-print">
         <h2>Vague wording</h2>
         {vague.length === 0 ? (
-          <p className="muted small">No vague terms from the lexicon.</p>
+          <p className="muted small">No vague wording found in this request.</p>
         ) : (
           vague.map((v) => (
             <div key={`${v.span.start}-${v.term}`} className="item unclear">

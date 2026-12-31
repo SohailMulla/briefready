@@ -68,7 +68,7 @@
   <tr><td>Reply check</td><td>When the client answers, their reply is pasted against the same brief: which open decisions it settles, which it changes (both wordings shown), and which are still open. Same rules engine, no model call, and it never edits the brief itself.</td></tr>
   <tr><td>Assumption ledger</td><td>Three counts: client said, you added, still open. Plus conflicts where the request contradicts itself.</td></tr>
   <tr><td>Blocked items</td><td>Every item the quote check rejected, with its reason. This is the visible record of the model's failures.</td></tr>
-  <tr><td>Share and print</td><td>The whole brief travels in the URL fragment, so a colleague opens it with no account and nothing is stored. A print stylesheet turns it into a client-facing copy, with the internal panels left out.</td></tr>
+  <tr><td>Share and print</td><td>The request and your edits travel in the URL fragment, so a colleague opens the link with no account and nothing is stored on a server; the review itself is recomputed from the request when the link opens, not carried in the link. A print stylesheet turns it into a client-facing copy, with the internal panels left out.</td></tr>
   <tr><td>Local mode</td><td>No API key, no model: the rules engine alone, with a banner that says so.</td></tr>
   <tr><td>Redaction</td><td>On by default. Emails and phone numbers are masked in the browser before anything leaves it.</td></tr>
 </table>
@@ -95,9 +95,9 @@
 <p>Round 1 promised these for a Round 3. The organiser made Round 2 the final round, so they are here.</p>
 <table>
   <tr><th style="width:28%">Improvement</th><th>What shipped</th></tr>
-  <tr><td>Assumption ledger with conflict detection</td><td>Every line tagged client said, you added, or still open, with counts, plus three structural conflict rules: deadline against scope, content arriving after launch, and direct contradiction. A fourth, budget against scope, is deliberately not built because it needs pricing knowledge the tool does not have.</td></tr>
+  <tr><td>Assumption ledger with conflict detection</td><td>Every line tagged client said, you added, or still open, with counts, plus five structural conflict rules: a launch date within a week of payment, booking or login work; content promised later than the launch date; a stated launch date beside "no rush"; a one-page request that also asks for login or a dashboard; and a direct contradiction such as asking for payments and also ruling them out. Each one names both sides and leaves the decision to the reader. Budget against scope is deliberately not built, because it needs pricing knowledge the tool does not have and a confident wrong warning about money is worse than none.</td></tr>
   <tr><td>Evaluation set with published accuracy</td><td>31 labelled cases, a runner that writes results.json, and a page that renders it. Rerunnable with <code>npm run eval</code>.</td></tr>
-  <tr><td>Shareable brief and print view</td><td>Brief encoded in the URL fragment, nothing stored, plus a print view that drops the internal panels.</td></tr>
+  <tr><td>Shareable brief and print view</td><td>The request and the edits encoded in the URL fragment, with the review recomputed on open and nothing stored, plus a print view that drops the internal panels.</td></tr>
 </table>
 
 <h2>06 Evidence</h2>
@@ -107,9 +107,10 @@
   <div class="stat"><div class="num">100%</div><div class="small">confirmed recall</div></div>
   <div class="stat"><div class="num">100%</div><div class="small">unclear recall</div></div>
   <div class="stat"><div class="num">100%</div><div class="small">missing-field recall</div></div>
-  <div class="stat"><div class="num">97%</div><div class="small">question coverage</div></div>
+  <div class="stat"><div class="num">96%</div><div class="small">question coverage</div></div>
 </div>
 <p style="margin-top:10px">Confirmed precision is the number that matters most, because a false "confirmed" is the failure the product exists to prevent. It is 99% across the set. The two misses are the same pattern, the word "gallery" inside a list of pages, where the case counts a page and the rules also count a feature; both are recorded on /eval rather than smoothed over.</p>
+<p>Question coverage is the number of questions produced against the number of decisions left open or unclear. It fell from 97% to 96% when duplicate questions were removed, because one question can now stand for two decisions and the metric counts that as a miss. Fewer, better questions are worth the point.</p>
 <p>Recall reads 100% and should be read as "no known miss in this set", not as a claim about all requests. The set is small and was written by the same person who wrote the rules, which is why it was extended from 25 to 31 cases mid-build with harder input: voice-note text with no punctuation, a request inside a signature block, a client who contradicts themselves, Marathi-English, and a message made entirely of admiration. Those six found five real gaps, which are now fixed and covered by tests. A larger set would find more.</p>
 
 <h3>Real-request testing</h3>

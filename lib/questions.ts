@@ -27,18 +27,23 @@ function score(field: FieldKey, isBlocker: boolean, inConflict: boolean): number
   return 3 * UNBLOCKS[field].length + (isBlocker ? 2 : 0) + (inConflict ? 1 : 0);
 }
 
+function key(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+}
+
 export function buildQuestions(items: Item[], gaps: Gap[], vague: VagueTerm[], conflictFields: FieldKey[] = []): Question[] {
   const out: Question[] = [];
   const seen = new Set<string>();
   const covered = new Set<FieldKey>();
+  const answered = new Set<FieldKey>(gaps.filter((g) => g.state === "answered").map((g) => g.field));
 
   for (const gap of gaps) {
     if (gap.state === "answered") continue;
     const meta = GAP_FIELDS.find((g) => g.field === gap.field);
     if (!meta) continue;
     const text = meta.question;
-    if (seen.has(text)) continue;
-    seen.add(text);
+    if (seen.has(key(text))) continue;
+    seen.add(key(text));
     covered.add(gap.field);
     out.push({
       id: `q-${gap.field}`,
@@ -50,13 +55,10 @@ export function buildQuestions(items: Item[], gaps: Gap[], vague: VagueTerm[], c
   }
 
   for (const term of vague) {
-    if (seen.has(term.question)) continue;
-    seen.add(term.question);
-    const field: FieldKey = term.term.toLowerCase().includes("budget") ? "budget"
-      : ["modern", "clean", "premium", "professional", "beautiful", "simple", "minimal"].includes(term.term.toLowerCase()) ? "features"
-      : ["quickly", "asap", "urgently", "soon"].includes(term.term.toLowerCase()) ? "deadline"
-      : "features";
-    if (covered.has(field)) continue;
+    const field: FieldKey = term.field;
+    if (covered.has(field) || answered.has(field)) continue;
+    if (seen.has(key(term.question))) continue;
+    seen.add(key(term.question));
     covered.add(field);
     out.push({
       id: `q-vague-${term.span.start}`,

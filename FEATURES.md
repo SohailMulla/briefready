@@ -15,7 +15,7 @@ This file exists so that the submission form's "features completed" list and its
 - Prioritised questions, five by default, shown as one send-ready message you can paste to the client or copy.
 - Reply check: paste the client's reply and see which open decisions it settles, which it changes (with both quotes shown), and which are still open. Deterministic, no model call, and it never edits the brief itself.
 - Assumption ledger: client said, you added, still open.
-- Conflict detection: deadline versus scope, content after launch, direct contradiction.
+- Conflict detection, five structural rules: a launch date within a week of payment or login work, content promised after the launch date, a stated date beside "no rush", a one page request that also asks for login or a dashboard, and a direct positive/negative contradiction.
 - Blocked-items panel: every item the quote check rejected, with its reason.
 - Share link that carries the brief in the URL fragment.
 - Print view for a client-facing copy: two pages for a full review, with the internal panels (gap checklist, vague wording, ledger, blocked items) excluded.
@@ -26,7 +26,7 @@ This file exists so that the submission form's "features completed" list and its
 
 ## Partial
 
-- Conflict detection: three rules ship and two of them are exercised by the sample. A fourth, budget versus scope, is deliberately not built.
+- Conflict detection: five structural rules ship and the sample exercises one. Budget versus scope is deliberately not built.
 - Hinglish and Marathi input: understood only as far as the lexicon reaches. It degrades to questions rather than false claims, which is the right failure, but it is a real limitation.
 - The highlight splits into two marks where a quote and a vague term overlap. Cosmetic.
 - The model occasionally returns a low-value item with a valid quote. Shown as unclear, never confirmed.

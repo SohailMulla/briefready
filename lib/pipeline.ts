@@ -28,6 +28,25 @@ function detectConflicts(text: string, items: Item[]): Conflict[] {
       explanation: "Content is promised later but a launch date is already set. Ask which one gives way.",
     });
   }
+  const noHurry = /\b(no hurry|no rush|whenever|take your time|not urgent|no urgency|no deadline|no fixed date|no specific date)\b/i.test(text);
+  if (deadline && noHurry) {
+    out.push({
+      kind: "contradiction",
+      aItemId: deadline.id,
+      bItemId: deadline.id,
+      explanation: "A launch date is stated, and the request also says there is no rush. One of the two is the real constraint.",
+    });
+  }
+  const onePage = items.find((i) => i.field === "pages" && i.state === "confirmed" && /^1 page\b|^one page\b/i.test(i.label));
+  const appish = items.find((i) => i.state === "confirmed" && /login|accounts|dashboard|app\b|admin panel/i.test(i.label));
+  if (onePage && appish) {
+    out.push({
+      kind: "contradiction",
+      aItemId: onePage.id,
+      bItemId: appish.id,
+      explanation: `The request says one page and also asks for ${appish.label.toLowerCase()}. That is more than a page's worth of work.`,
+    });
+  }
   const byField = new Map<string, Item[]>();
   for (const i of items) {
     const list = byField.get(i.field) ?? [];

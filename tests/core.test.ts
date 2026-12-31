@@ -116,8 +116,21 @@ test("the copied message carries the top questions and no markdown", () => {
   const message = questionsMessage(review);
   assert.match(message, /^- /m);
   assert.match(message, /^Hi, thanks for the details\.$/m);
-  assert.match(message, /What I have so far: /);
+  assert.match(message, /So far I have /);
   assert.equal(message.includes("##"), false);
+});
+
+test("every confirmed fact reaches the message, and none is repeated", () => {
+  const full = buildReview(
+    "We need a 5 page site by 20 March. Pages: home, about, services, gallery, contact. I will send all text and photos by 1 March. Budget is 60000. Two rounds of revisions included. 50% advance and 50% on delivery. Domain and hosting already with us.",
+    null,
+    { mode: "local", startedAt: Date.now(), repairAttempted: false },
+  );
+  const message = questionsMessage(full);
+  for (const needle of ["5 pages", "20 March", "1 March", "60000", "two rounds of revisions", "50% advance", "domain and hosting"]) {
+    assert.ok(message.includes(needle), `missing ${needle}`);
+  }
+  assert.equal((message.match(/gallery/gi) ?? []).length, 1, "gallery should appear once");
 });
 
 test("a request with nothing left to ask still produces a sendable message", () => {
