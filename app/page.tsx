@@ -167,7 +167,7 @@ export default function Home() {
           />
           <div className="row spread" style={{ marginTop: 12 }}>
             <div className="row">
-              <button className="primary" onClick={run} disabled={loading}>
+              <button className="primary" onClick={() => run()} disabled={loading}>
                 {loading ? "Reading the request…" : "Review the request"}
               </button>
               <button onClick={() => setText(SAMPLE)}>Use the sample request</button>
