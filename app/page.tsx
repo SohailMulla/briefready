@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Item, Review } from "@/lib/types";
 import { SAMPLE, briefMarkdown, questionsMessage, plainSummary } from "@/lib/copy";
 import SourceText from "@/components/SourceText";
@@ -18,9 +18,32 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [redact, setRedact] = useState(true);
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash.startsWith("#b=")) return;
+    try {
+      const payload = JSON.parse(decodeURIComponent(atob(hash.slice(3))));
+      if (payload?.review) {
+        setReview(payload.review as Review);
+        setText(payload.review.requestText ?? "");
+        setFields(payload.fields ?? {});
+      }
+    } catch {
+      /* a broken link falls back to the empty tool rather than an error */
+    }
+  }, []);
 
   const message = useMemo(() => (review ? questionsMessage(review) : ""), [review]);
   const markdown = useMemo(() => (review ? briefMarkdown(review, fields) : ""), [review, fields]);
+
+  function mask(input: string): string {
+    return input
+      .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]")
+      .replace(/\b(?:\+91[\s-]?)?\d{10}\b/g, "[phone]")
+      .replace(/\b\d{5}\s?\d{5}\b/g, "[phone]");
+  }
 
   async function run() {
     if (!text.trim()) {
@@ -30,10 +53,11 @@ export default function Home() {
     setLoading(true);
     setError(null);
     try {
+      const outbound = redact ? mask(text) : text;
       const res = await fetch("/api/review", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text: outbound }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -56,6 +80,19 @@ export default function Home() {
     setActive(item.id);
     const el = document.getElementById(`src-${item.span.start}`);
     el?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  async function share() {
+    if (!review) return;
+    const payload = btoa(encodeURIComponent(JSON.stringify({ review, fields })));
+    const url = `${window.location.origin}/#b=${payload}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied("share");
+      setTimeout(() => setCopied(null), 1800);
+    } catch {
+      setCopied(null);
+    }
   }
 
   async function copy(which: "brief" | "message") {
@@ -104,6 +141,10 @@ export default function Home() {
                 {loading ? "Reading the request…" : "Review the request"}
               </button>
               <button onClick={() => setText(SAMPLE)}>Use the sample request</button>
+              <label className="small muted" style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <input type="checkbox" checked={redact} onChange={(e) => setRedact(e.target.checked)} />
+                Mask emails and phone numbers before review
+              </label>
             </div>
             <div className="small muted">{text.length}/8000</div>
           </div>
@@ -136,6 +177,12 @@ export default function Home() {
               </button>
               <button className="small" onClick={() => copy("message")}>
                 {copied === "message" ? "Copied" : "Copy message"}
+              </button>
+              <button className="small" onClick={share}>
+                {copied === "share" ? "Link copied" : "Copy share link"}
+              </button>
+              <button className="small" onClick={() => window.print()}>
+                Print
               </button>
               <button className="small" onClick={reset}>
                 New request
@@ -179,7 +226,8 @@ export default function Home() {
 
       <footer>
         BriefReady does not send anything to a client. It drafts, you edit, you send. Built inside the BuildWithBold
-        Round 2 window; see the repository for the architecture and the disclosures.
+        Round 2 window; see the repository for the architecture and the disclosures.{" "}
+        <a href="/eval">Evaluation numbers</a>.
       </footer>
     </main>
   );
