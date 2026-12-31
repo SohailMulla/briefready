@@ -43,7 +43,7 @@ With no API key the product still works: local mode runs the rules engine alone 
 ```bash
 npm install
 npm run dev            # http://localhost:3000
-npm test               # 34 tests over the validator, rules, merge, questions and copy
+npm test               # 37 tests over the validator, rules, merge, questions and copy
 npm run eval           # 34 labelled cases, writes eval/results.json
 ```
 
@@ -55,7 +55,7 @@ Environment: `ADAPTION_API_KEY` (optional), `ADAPTION_MODEL` (optional, defaults
 - Three states: confirmed (with the quote), unclear (with the decision the wording hides), missing (with a question).
 - The nine-decision gap checklist.
 - An editable brief. Anything you type into an open field is marked "you added this" and never prints as a client requirement.
-- Prioritised questions with a one-click copy as a plain message.
+- Prioritised questions, rendered as one send-ready message with the confirmed items echoed back.
 - An assumption ledger: client said, you added, still open, plus the blocked-items panel.
 - Share link (the brief travels in the URL fragment, nothing stored) and a print view for a client-facing copy.
 
@@ -79,8 +79,8 @@ No accounts, no database, no analytics on pasted text. The only server code is o
 | Three-state review with click-to-source | Shipped |
 | Editable brief, builder-supplied labelling, checklist, questions, copy | Shipped |
 | Local mode and redaction | Shipped |
-| Assumption ledger with conflict detection (planned for Round 3) | Shipped, three conflict rules |
-| 25-case evaluation set with published accuracy (planned for Round 3) | Shipped at `/eval` |
+| Assumption ledger with conflict detection (planned for Round 3) | Shipped, five conflict rules |
+| 25-case evaluation set with published accuracy (planned for Round 3) | Shipped at `/eval`, 34 cases plus a separate model-path run |
 | Shareable brief and print view (planned for Round 3) | Shipped, URL fragment plus print stylesheet |
 | Real-request testing | Three real requests, see `TESTING.md` |
 
@@ -101,6 +101,5 @@ A two minute walkthrough: paste a request, read the three states, copy the messa
 **Demo video:** [Watch the walkthrough](https://drive.google.com/file/d/1hvWGBOkEx37nbav6hN-0UL7gbnYr5U1h/view?usp=sharing)
 (1 min 52 s, narrated, captions burned in, no sign-in).
 
-The app itself is the demo too: <https://briefready-eta-ecru.vercel.app>. Paste the sample request and it runs end
-to end with no account and no setup.
+The app itself is the demo too. Paste the sample request and it runs end to end with no account and no setup.
 
