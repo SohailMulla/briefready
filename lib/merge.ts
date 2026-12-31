@@ -4,16 +4,28 @@ import { locateQuote } from "./validate.ts";
 const NUMERIC_FIELDS = new Set(["pages", "budget", "deadline"]);
 const STOPWORDS = new Set(["the", "and", "with", "from", "this", "that", "your", "you", "for", "into", "have", "has", "are", "was", "not", "all", "any", "can", "will", "would"]);
 
-/** A label may not claim a word that neither its quote nor the request contains. */
-function labelSupported(label: string, quote: string, text: string): boolean {
+/**
+ * A label may not claim anything its quote does not say. Field vocabulary is allowed
+ * through; every other content word has to appear in the quote itself, so a label
+ * planted in the request text cannot ride in on a real quote.
+ */
+const GENERIC = new Set([
+  "client", "customer", "project", "site", "website", "page", "pages", "content", "text", "copy",
+  "budget", "launch", "live", "payment", "terms", "design", "work", "provide", "provides", "supplies",
+  "supply", "stated", "ready", "date", "round", "rounds", "revision", "revisions", "hosting", "domain",
+  "features", "feature", "integration", "integrations", "definition", "done", "scope", "screens",
+  "want", "wants", "need", "needs", "asked", "asks", "says", "said", "their", "there", "they", "them",
+  "about", "after", "before", "which", "where", "when", "what", "this", "that", "with", "from",
+]);
+
+function labelSupported(label: string, quote: string): boolean {
   const q = quote.toLowerCase();
-  const t = text.toLowerCase();
   return label
     .toLowerCase()
     .replace(/[^a-z0-9 ]/g, " ")
     .split(/\s+/)
-    .filter((w) => w.length > 3 && !STOPWORDS.has(w))
-    .every((w) => q.includes(w) || t.includes(w));
+    .filter((w) => w.length > 3 && !STOPWORDS.has(w) && !GENERIC.has(w))
+    .every((w) => q.includes(w));
 }
 
 function overlaps(a?: { start: number; end: number }, b?: { start: number; end: number }): boolean {
@@ -44,7 +56,7 @@ export function mergeItems(
       removed.push({ label: candidate.label, reason: "quote_not_found", quote: candidate.quote });
       continue;
     }
-    if (!labelSupported(candidate.label, candidate.quote, text)) {
+    if (!labelSupported(candidate.label, candidate.quote)) {
       // The quote is real but the label says more than it does. That is a fabrication.
       removed.push({ label: candidate.label, reason: "label_not_in_quote", quote: candidate.quote });
       continue;
