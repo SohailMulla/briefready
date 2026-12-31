@@ -96,3 +96,14 @@ footer { margin-top: 44px; border-top: 1px solid var(--line); padding-top: 16px;
   .item { break-inside: avoid; }
   a[href]::after { content: ""; }
 }
+
+/* Narrow screens: the field grid is the only fixed-width thing on the page,
+   and at 320px it is what pushes the card past the viewport. */
+.field input { min-width: 0; }
+.source, .item .label, .quote, pre.out { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .field { grid-template-columns: 1fr; gap: 4px; }
+  .wrap { padding: 20px 16px 64px; }
+  h1 { font-size: 25px; }
+  .masthead { margin-bottom: 20px; }
+}

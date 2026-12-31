@@ -38,7 +38,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: message }, { status: 400 });
   }
 
-  const text = parsed.data.text;
+  const text = parsed.data.text.trim();
+  if (text.length === 0) {
+    return NextResponse.json({ error: "paste a request first" }, { status: 400 });
+  }
   const provider = getProvider();
 
   if (!provider) {
