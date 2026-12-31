@@ -44,8 +44,11 @@ export function statedFacts(review: Review): { site: string[]; commercial: strin
   const pages = first("pages");
   if (pages) {
     const label = pages.label;
+    const mismatch = label.match(/^(\d+) pages? stated, \d+ named: (.+)$/);
     const listed = label.match(/^(?:(\d+) pages?|Pages|Page named):\s*(.+)$/);
-    if (listed) {
+    if (mismatch) {
+      site.push(`${mismatch[1]} pages (${mismatch[2].replace(/, ([^,]*)$/, " and $1")})`);
+    } else if (listed) {
       const names = listed[2].replace(/, ([^,]*)$/, " and $1");
       site.push(listed[1] ? `${listed[1]} pages (${names})` : `${names} pages`);
     } else {

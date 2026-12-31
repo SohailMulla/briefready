@@ -261,3 +261,10 @@ test("a unit letter inside the next word is not read as part of the amount", () 
   assert.equal(budget?.label, "Budget 60000");
   assert.equal(budget?.quote, "Budget is 60000");
 });
+
+test("the model and the rules finding the same fact produce one line", () => {
+  const text = "One important thing: no online payments. We take cash on delivery and UPI at the counter only.";
+  const review = buildReview(text, [{ field: "integrations", state: "confirmed", label: "No online payments", quote: "no online payments" }], { mode: "hybrid", startedAt: Date.now(), repairAttempted: false });
+  const integrations = review.items.filter((i) => i.field === "integrations");
+  assert.equal(integrations.length, 1);
+});

@@ -91,6 +91,14 @@ export function buildReview(
 ): Review {
   const rules = runRules(text);
   const merged = modelItems ? mergeItems(text, rules.items, modelItems) : { items: rules.items, removed: [] };
+  // One fact, one line: the model and the rules often find the same thing twice.
+  const seenLabels = new Set<string>();
+  merged.items = merged.items.filter((i) => {
+    const key = `${i.field}:${i.label.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim()}`;
+    if (seenLabels.has(key)) return false;
+    seenLabels.add(key);
+    return true;
+  });
   const gaps = computeGaps(merged.items);
   const conflicts = detectConflicts(text, merged.items);
   const conflictFields = conflicts.flatMap((c) => merged.items.filter((i) => i.id === c.aItemId || i.id === c.bItemId).map((i) => i.field));
