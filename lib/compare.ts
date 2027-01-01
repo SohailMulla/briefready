@@ -41,8 +41,16 @@ export function compareReply(original: Review, reply: Review, replyText = ""): R
       original.gaps.find((g) => g.field === field)?.label ??
       reply.gaps.find((g) => g.field === field)?.label ??
       field;
-    const beforeAll = original.items.filter((i) => i.field === field && i.state === "confirmed");
-    const nowAll = reply.items.filter((i) => i.field === field && i.state === "confirmed");
+    const stemOf = (label: string) =>
+      new Set(label.toLowerCase().replace(/^no /, "").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 3));
+    const sameSubject = (a: string, b: string) => {
+      const x = stemOf(a);
+      return [...stemOf(b)].some((w) => x.has(w));
+    };
+    const allBefore = original.items.filter((i) => i.field === field && i.state === "confirmed");
+    const allNow = reply.items.filter((i) => i.field === field && i.state === "confirmed");
+    const beforeAll = allBefore.filter((i) => allNow.length === 0 || allNow.some((n) => sameSubject(i.label, n.label)) || allBefore.length === 1);
+    const nowAll = allNow.filter((i) => allBefore.length === 0 || allBefore.some((b) => sameSubject(i.label, b.label)) || allNow.length === 1);
     const before = beforeAll[0];
     const nowConfirmed = nowAll[0];
     const nowUnclear = reply.items.find((i) => i.field === field && i.state === "unclear");

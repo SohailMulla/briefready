@@ -51,6 +51,20 @@ export default function Home() {
 
     // The router can settle the hash a moment after hydration, so retry briefly
     // instead of reading window.location.hash once and giving up.
+    try {
+      const saved = sessionStorage.getItem("briefready:review");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.review) {
+          setReview(parsed.review as Review);
+          setText(parsed.review.requestText ?? "");
+          setFields(parsed.fields ?? {});
+        }
+      }
+    } catch {
+      // a corrupt save is not worth an error message; the paste box is still there
+    }
+
     const attempt = (n: number) => {
       if (cancelled) return;
       if (apply(window.location.hash)) return;
@@ -65,6 +79,15 @@ export default function Home() {
       window.removeEventListener("hashchange", onHash);
     };
   }, []);
+
+  useEffect(() => {
+    try {
+      if (review) sessionStorage.setItem("briefready:review", JSON.stringify({ review, fields }));
+      else sessionStorage.removeItem("briefready:review");
+    } catch {
+      // storage can be full or blocked; the screen still works without it
+    }
+  }, [review, fields]);
 
   const message = useMemo(() => (review ? questionsMessage(review) : ""), [review]);
   const markdown = useMemo(() => (review ? briefMarkdown(review, fields) : ""), [review, fields]);
@@ -137,6 +160,13 @@ export default function Home() {
     setText("");
     setFields({});
     setError(null);
+    // Drop the shared fragment too, or a refresh brings the previous client's review back.
+    if (window.location.hash) window.history.replaceState(null, "", window.location.pathname);
+    try {
+      sessionStorage.removeItem("briefready:review");
+    } catch {
+      // nothing to clear
+    }
   }
 
   return (
