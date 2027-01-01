@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T09:40:36.849Z",
+  "generatedAt": "2027-01-01T04:03:24.385Z",
   "app": "https://briefready-eta-ecru.vercel.app",
   "mode": "model path: the deployed pipeline including the provider, the merge and the quote check",
   "models": [
@@ -10,24 +10,24 @@
   "localFallbacks": 0,
   "confirmedPrecision": 1,
   "confirmedRecall": 1,
-  "unclearRecall": 0.95,
+  "unclearRecall": 0.85,
   "missingRecall": 0.93,
-  "questionCoverage": 0.86,
-  "blockedByValidator": 0,
-  "medianDurationMs": 684,
+  "questionCoverage": 0.87,
+  "blockedByValidator": 4,
+  "medianDurationMs": 727,
   "results": [
     {
       "id": "organiser-example",
       "note": "the request in the organiser's brief",
       "mode": "hybrid",
       "model": "gemma-4-26b-a4b-it",
-      "durationMs": 848,
+      "durationMs": 980,
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
       "unclearRecall": 1,
       "missingRecall": 1,
       "questionCoverage": 0.67,
-      "blocked": 0,
+      "blocked": 2,
       "confirmedGot": [
         "pages",
         "integrations"
@@ -38,14 +38,25 @@
       ],
       "unclearMissed": [],
       "missingMissed": [],
-      "removed": []
+      "removed": [
+        {
+          "label": "WhatsApp ordering",
+          "reason": "label_not_in_quote",
+          "quote": "we want people to order on WhatsApp"
+        },
+        {
+          "label": "photos to be sent later",
+          "reason": "label_not_in_quote",
+          "quote": "I will send photos later"
+        }
+      ]
     },
     {
       "id": "hinglish",
       "note": "romanised Hindi mixed with English",
       "mode": "hybrid",
       "model": "gemma-4-26b-a4b-it",
-      "durationMs": 719,
+      "durationMs": 727,
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
       "unclearRecall": 1,
@@ -67,7 +78,7 @@
       "note": "a long message with the real ask in the middle",
       "mode": "hybrid",
       "model": "gemma-4-26b-a4b-it",
-      "durationMs": 684,
+      "durationMs": 726,
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
       "unclearRecall": 1,
@@ -95,7 +106,7 @@
       "note": "a pasted thread with the builder's reply inside",
       "mode": "hybrid",
       "model": "gemma-4-26b-a4b-it",
-      "durationMs": 484,
+      "durationMs": 516,
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
       "unclearRecall": 0.5,
@@ -121,7 +132,7 @@
       "note": "a stated absence is a requirement",
       "mode": "hybrid",
       "model": "gemma-4-26b-a4b-it",
-      "durationMs": 457,
+      "durationMs": 308,
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
       "unclearRecall": 1,
@@ -147,7 +158,7 @@
       "note": "payments refused and advance payments asked for in the same breath",
       "mode": "hybrid",
       "model": "gemma-4-26b-a4b-it",
-      "durationMs": 448,
+      "durationMs": 619,
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
       "unclearRecall": 1,
@@ -169,7 +180,7 @@
       "note": "a complete brief with one refusal in the middle",
       "mode": "hybrid",
       "model": "gemma-4-26b-a4b-it",
-      "durationMs": 724,
+      "durationMs": 896,
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
       "unclearRecall": 1,
@@ -201,13 +212,13 @@
       "note": "a restaurant that takes orders on chat",
       "mode": "hybrid",
       "model": "gemma-4-26b-a4b-it",
-      "durationMs": 492,
+      "durationMs": 1290,
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
       "unclearRecall": 1,
       "missingRecall": 1,
       "questionCoverage": 0.88,
-      "blocked": 0,
+      "blocked": 1,
       "confirmedGot": [
         "features",
         "integrations",
@@ -220,14 +231,20 @@
       ],
       "unclearMissed": [],
       "missingMissed": [],
-      "removed": []
+      "removed": [
+        {
+          "label": "menu and WhatsApp ordering",
+          "reason": "label_not_in_quote",
+          "quote": "with the menu and order on WhatsApp"
+        }
+      ]
     },
     {
       "id": "everything-vague",
       "note": "admiration instead of requirements",
       "mode": "hybrid",
       "model": "gemma-4-26b-a4b-it",
-      "durationMs": 619,
+      "durationMs": 739,
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
       "unclearRecall": 1,
@@ -248,22 +265,30 @@
       "note": "British and American spellings",
       "mode": "hybrid",
       "model": "gemma-4-26b-a4b-it",
-      "durationMs": 724,
+      "durationMs": 564,
       "confirmedPrecision": 1,
       "confirmedRecall": 1,
-      "unclearRecall": 1,
+      "unclearRecall": 0,
       "missingRecall": 1,
-      "questionCoverage": 0.9,
-      "blocked": 0,
+      "questionCoverage": 1,
+      "blocked": 1,
       "confirmedGot": [
         "features"
       ],
       "confirmedExpected": [
         "features"
       ],
-      "unclearMissed": [],
+      "unclearMissed": [
+        "optimised for mobile"
+      ],
       "missingMissed": [],
-      "removed": []
+      "removed": [
+        {
+          "label": "mobile optimisation",
+          "reason": "label_not_in_quote",
+          "quote": "optimised for mobile"
+        }
+      ]
     }
   ]
 }
